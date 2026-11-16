@@ -256,6 +256,9 @@ nav.menu a.cta:hover { background: #3f352e; }
 .spec dd a { text-decoration: underline; text-underline-offset: 3px; }
 .download { padding-bottom: 1rem; }
 .download .icon { width: 108px; border-radius: 26px; margin: 0 auto 1rem; box-shadow: var(--shadow); }
+.ip { padding-top: 2.4rem; }
+.ip p { color: var(--ink-dim); font-size: 0.92rem; }
+.ip a { color: inherit; text-decoration: underline; }
 
 /* ----- 푸터 ----- */
 footer.site { margin-top: 4.5rem; border-top: 1.5px solid var(--line); padding: 2.2rem 1rem 2.6rem; text-align: center; font-size: 0.9rem; color: var(--ink-dim); }

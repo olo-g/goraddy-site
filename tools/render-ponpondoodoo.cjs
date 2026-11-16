@@ -71,6 +71,7 @@ const STR = {
       ['가격', '무료 (일부 유료 아이템 포함)'], ['지원 언어', '한국어 · English · 日本語'], ['출시', '2024년 2월'],
       ['개발', 'OLO-G Games Inc. (오로지게임즈)']],
     dlH: '지금 이스랜드로 떠나요', dlSub: '무료로 다운로드하고 퐁퐁이를 만나보세요.',
+    ipLine: ['퐁퐁두두 캐릭터를 상품·콘텐츠에 쓰고 싶은 기업·기관은 ', 'IP 협업 문의', '로 연락해 주세요. 다양한 굿즈도 구비 중입니다.'], ipHref: '/contact#ip',
     terms: '이용약관', privacy: '개인정보처리방침', contact: '문의', company: '오로지게임즈 ↗',
   },
   en: {
@@ -109,6 +110,7 @@ const STR = {
       ['Price', 'Free (offers in-app purchases)'], ['Languages', 'English · 한국어 · 日本語'], ['Released', 'February 2024'],
       ['Developer', 'OLO-G Games Inc.']],
     dlH: 'Come visit Ysland', dlSub: 'Download for free and meet your ponpons.',
+    ipLine: ['Want to use the ponpondoodoo characters in your products or content? ', 'Contact us about IP licensing', '. We also carry a range of merchandise.'], ipHref: 'mailto:happy@olo-g.com?subject=%5BIP%5D%20ponpondoodoo%20(company)',
     terms: 'Terms of Service', privacy: 'Privacy Policy', contact: 'Contact', company: 'OLO-G Games ↗',
   },
   ja: {
@@ -147,6 +149,7 @@ const STR = {
       ['価格', '基本無料（アプリ内課金あり）'], ['対応言語', '日本語 · English · 한국어'], ['リリース', '2024年2月'],
       ['開発', 'OLO-G Games Inc.']],
     dlH: 'さあ、イースランドへ', dlSub: '無料でダウンロードして、ポンポンに会いに行こう。',
+    ipLine: ['ポンポンドゥードゥーのキャラクターを商品やコンテンツに使いたい企業・団体の方は、', 'IPコラボのお問い合わせ', 'からご連絡ください。さまざまなグッズもご用意しています。'], ipHref: 'mailto:happy@olo-g.com?subject=%5BIP%5D%20ponpondoodoo%20(company)',
     terms: '利用規約', privacy: 'プライバシーポリシー', contact: 'お問い合わせ', company: 'OLO-G Games ↗',
   },
 };
@@ -445,7 +448,7 @@ function home(code) {
       <div class="tags">${L.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
     </div>
   </div>
-  <div class="parade" aria-hidden="true"><div class="parade-track">${'<img src="' + a + 'walking.webp" alt="" width="1400" height="287">'.repeat(4)}</div></div>
+  <div class="parade" aria-hidden="true"><div class="parade-track">${('<img src="' + a + 'walking.webp" alt="" width="1400" height="287">').repeat(4)}</div></div>
 </section>
 
 <section class="story">
@@ -549,6 +552,10 @@ ${L.spec.map(([k, v]) => `    <dt>${k}</dt><dd>${v}</dd>`).join('\n')}
   <h2 class="reveal">${L.dlH}</h2>
   <p class="reveal">${L.dlSub}</p>
   ${storeBtns}
+</section>
+
+<section class="section ip" id="ip">
+  <p class="reveal">${L.ipLine[0]}<a href="${L.ipHref}">${L.ipLine[1]}</a>${L.ipLine[2]}</p>
 </section>
 `;
   const scripts = `// ALT+G 부스 QR 유입(?from=altg) 환영 배너
