@@ -98,19 +98,19 @@ function doPost(e) {
 
     sheet.appendRow([
       new Date(),
-      s(p.type, 20),
-      s(p.nick, 30),
-      s(p.uid, 50),
-      s(p.ver, 20),
-      s(p.device, 80),
-      s(p.where, 60),
-      s(p.order, 60),
-      s(p.body, 3000),
-      attachLinks.join('\n'),
-      s(p.source, 10) || 'web',
+      cell(p.type, 20),
+      cell(p.nick, 30),
+      cell(p.uid, 50),
+      cell(p.ver, 20),
+      cell(p.device, 80),
+      cell(p.where, 60),
+      cell(p.order, 60),
+      cell(p.body, 3000),
+      safe(attachLinks.join('\n')),
+      cell(p.source, 10) || 'web',
       '신규',
       '',
-      s(p.email, 80),
+      cell(p.email, 80),
       ''
     ]);
 
@@ -173,7 +173,7 @@ function apiDraft(sheet, p) {
   var row = parseInt(p.row, 10);
   if (!row || row < 2 || row > sheet.getLastRow()) return json({ error: 'bad row' });
   if (!p.text || !String(p.text).trim()) return json({ error: 'empty text' });
-  sheet.getRange(row, COL.memo).setValue(String(p.text).slice(0, 5000));
+  sheet.getRange(row, COL.memo).setValue(safe(String(p.text).slice(0, 5000)));
   if (sheet.getRange(row, COL.status).getValue() === '신규') sheet.getRange(row, COL.status).setValue('확인중');
   return json({ ok: true, row: row });
 }
@@ -275,6 +275,12 @@ function notifyNewInquiry(ticket, row, p, attachLinks) {
 }
 
 function s(v, n) { return String(v || '').slice(0, n); }
+
+// 시트에 쓰는 값 전용. 사용자 입력이 = + - @ (또는 탭·줄바꿈 뒤 그 글자)로 시작하면 시트가 수식으로 실행한다
+// (예: =IMPORTDATA(...)로 시트의 이메일을 밖으로 빼냄). 앞에 ' 를 붙이면 시트가 글자로만 받고 ' 는 칸에 보이지 않는다.
+// getValue 로 읽을 때도 ' 는 빠지므로 답변 메일 문구는 그대로다. 메일 본문에는 쓰지 않는다(' 가 그대로 찍힌다).
+function safe(v) { v = String(v == null ? '' : v); return /^[\s]*[=+\-@]/.test(v) ? "'" + v : v; }
+function cell(v, n) { return safe(s(v, n)); }
 
 function getOrCreateFolder(name) {
   var it = DriveApp.getFoldersByName(name);
