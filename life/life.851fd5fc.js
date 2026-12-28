@@ -892,9 +892,9 @@ let was=false;function loop(ms){requestAnimationFrame(loop);if(!seen||document.h
   const far=place(W0,H0,still?0:Math.min(dt,50)/1000);const go=mv||drag||busy||far>.012;if(go&&was&&dt<400)rate(dt);if(go||was){was=go;busy=0;lag=dt>55&&dt<4000?lag+(dt>400?4:1):0;if(!slow&&lag>7){slow=1;sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(1024,1024);size(host.clientWidth||W0,host.clientHeight||H0)}draw(true)}else if(n<MAX)draw(false)}
 const lim=y=>Math.max(-.3,Math.min(.3,y));
 function size(w,h){const p=Math.min(devicePixelRatio||1,slow?1.25:2);ren.setSize(w*p,h*p,false);targets(Math.round(w*p),Math.round(h*p));if(view&&LK)place(W0,H0,1e-4);else place(W0,H0);n=0;busy=1}
-function init(el){if(!T)return false;try{ren=new T.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});if(!ren.capabilities.isWebGL2)return false}catch{return false}
-  host=el;still=matchMedia('(prefers-reduced-motion:reduce)').matches;ren.setPixelRatio(1);ren.outputEncoding=T.LinearEncoding;ren.toneMapping=T.NoToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.setClearColor(0,0);const pm=new T.PMREMGenerator(ren),es=new T.Scene();es.background=new T.Color('#8f8c86');for(const [x,y,z,w,h,i] of [[0,9,0,8,8,7],[-9,4,3,5,6,3],[9,3,-4,4,6,2]]){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i,i*.96),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)}const env=pm.fromScene(es,.03).texture;ren.extensions.get('EXT_color_buffer_float');ren.extensions.get('EXT_color_buffer_half_float');
-  scene=new T.Scene();scene.fog=new T.Fog('#d4d8d8',18,95);scene.environment=env;cam=new T.PerspectiveCamera(30,1,1,900);root=new T.Group();scene.add(root);
+let lost9=false,ongl=null;function init(el){if(!T)return false;try{ren=new T.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});if(!ren.capabilities.isWebGL2)return false}catch{return false}
+  host=el;still=matchMedia('(prefers-reduced-motion:reduce)').matches;ren.setPixelRatio(1);ren.outputEncoding=T.LinearEncoding;ren.toneMapping=T.NoToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.setClearColor(0,0);const envOf=()=>{const pm=new T.PMREMGenerator(ren),es=new T.Scene();es.background=new T.Color('#8f8c86');for(const [x,y,z,w,h,i] of [[0,9,0,8,8,7],[-9,4,3,5,6,3],[9,3,-4,4,6,2]]){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i,i*.96),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)}ren.extensions.get('EXT_color_buffer_float');ren.extensions.get('EXT_color_buffer_half_float');return pm.fromScene(es,.03).texture};
+  scene=new T.Scene();scene.fog=new T.Fog('#d4d8d8',18,95);scene.environment=envOf();cam=new T.PerspectiveCamera(30,1,1,900);root=new T.Group();scene.add(root);
   amb=new T.HemisphereLight('#ffffff','#f3efe8',.4);scene.add(amb);sun=new T.DirectionalLight('#fff',1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-24,right:24,top:20,bottom:-24,near:1,far:110});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun);for(let i=0;i<2;i++){const b=new T.PointLight('#fff0d8',0,6,1.6);BULB.push(b);scene.add(b)}
   qs=new T.Scene();qc=new T.Camera();quad=new T.Mesh(new T.PlaneGeometry(2,2));quad.frustumCulled=false;qs.add(quad);const o={vertexShader:vs,depthTest:false,depthWrite:false,blending:T.NoBlending,toneMapped:false};
   mix=new T.ShaderMaterial({...o,uniforms:{a:{},b:{},k:{value:1}},fragmentShader:'varying vec2 u;uniform sampler2D a,b;uniform float k;void main(){gl_FragColor=mix(texture2D(b,u),texture2D(a,u),k);}'});
@@ -907,6 +907,8 @@ function init(el){if(!T)return false;try{ren=new T.WebGLRenderer({antialias:fals
    v+=(h(gl_FragCoord.xy)-.5)*.006;
    gl_FragColor=vec4(clamp(v,0.,1.),1.);}`});
   const c=ren.domElement;c.style.cssText='display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab';el.append(c);
+
+  c.addEventListener('webglcontextlost',()=>{lost9=true;ongl?.(false)});c.addEventListener('webglcontextrestored',()=>{lost9=false;scene.environment=envOf();OLD=null;XF.value=0;n=0;busy=1;ongl?.(true)});
   c.addEventListener('pointerdown',e=>{drag={x:e.clientX};c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'});
   c.addEventListener('pointermove',e=>{if(!drag)return;const d=-(e.clientX-drag.x)*.007;yaw=lim(yaw+d);vel=d;drag.x=e.clientX});
   for(const k of ['pointerup','pointercancel'])c.addEventListener(k,()=>{drag=null;c.style.cursor='grab'});
@@ -969,7 +971,7 @@ function toysOf(a,o,b){const L=[],y=b.min.y,z=b.max.z,put=(g,x,dz,ry,w,h)=>{cons
 function focus(k){if(LK){LK=null;yaw=yaw9=0;if(still)view=null;busy=1}if(k!==zone){zone=k;yaw=vel=0;busy=1}}
 
 function snap(){bury();swapAt=HOLD=READY=0;XF.value=0;dark=dark1;MODE=+!!LK?.m;const t=performance.now()/1000;for(const k in parts){parts[k].t0=t-9;parts[k].glide=0}for(const n in SKY1){BG[n].value.copy(SKY1[n]);delete SKY1[n]}view=null;pose(t);lights();place(W0,H0);busy=1}
-return {thing,one:load1,rest,onpic:f=>onpic=f,photo,prep,snap,fade,/* 새 무대에 사람까지 다 나올 때까지 남은 시간(밀리초) */until:()=>Math.max(0,READY-performance.now()),eye:()=>view&&[cam.position.x,cam.position.y,cam.position.z,view.D],dying:()=>DIE.length,standing:()=>Object.entries(parts).filter(([k,p])=>/^(set|home)$/.test(k)&&p.g.children.some(g=>g.visible)).map(x=>x[0]),/* 제목 뒤로는 집이 하늘에 녹는다. y: 화면 위에서부터의 몫, 0이면 끔 */mist:y=>{const v=y?1-y:9;if(v!==BG.mist.value){BG.mist.value=v;busy=1}},half:k=>ROOMS[k][0]/2,dye,rect,plates,people,alias:o=>Object.assign(ALIAS,o),ink:k=>INKS[k]?.value||0,box:k=>parts[k]?.g.userData.box,kit:{T,B,C,S,E,M,V,geo,limb,grp,at,rot,raw,cut:(...a)=>cut(...a),who:(...a)=>who(...a),F,CAR,JOB,OLDP,tree,pine,mass,wheel,mat,MT,glow,base,row:n=>PIC[n]},tint,pad,act,play,look,air,head,shakeCam:()=>{quake=performance.now();busy=1},has:k=>!!parts[k],load,pic:k=>PIC[k],init,update,focus,shot,spots,watch:f=>heard=f,stats:()=>{const t=performance.now();for(let i=0;i<20;i++)sample(i,.4);const px=new Uint8Array(4),g=ren.getContext();present();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);busy=1;return {ms:(performance.now()-t)/20,tris:ren.info.render.triangles,n}}};
+return {thing,one:load1,rest,onpic:f=>onpic=f,ongl:f=>ongl=f,lost:()=>lost9,photo,prep,snap,fade,/* 새 무대에 사람까지 다 나올 때까지 남은 시간(밀리초) */until:()=>Math.max(0,READY-performance.now()),eye:()=>view&&[cam.position.x,cam.position.y,cam.position.z,view.D],dying:()=>DIE.length,standing:()=>Object.entries(parts).filter(([k,p])=>/^(set|home)$/.test(k)&&p.g.children.some(g=>g.visible)).map(x=>x[0]),/* 제목 뒤로는 집이 하늘에 녹는다. y: 화면 위에서부터의 몫, 0이면 끔 */mist:y=>{const v=y?1-y:9;if(v!==BG.mist.value){BG.mist.value=v;busy=1}},half:k=>ROOMS[k][0]/2,dye,rect,plates,people,alias:o=>Object.assign(ALIAS,o),ink:k=>INKS[k]?.value||0,box:k=>parts[k]?.g.userData.box,kit:{T,B,C,S,E,M,V,geo,limb,grp,at,rot,raw,cut:(...a)=>cut(...a),who:(...a)=>who(...a),F,CAR,JOB,OLDP,tree,pine,mass,wheel,mat,MT,glow,base,row:n=>PIC[n]},tint,pad,act,play,look,air,head,shakeCam:()=>{quake=performance.now();busy=1},has:k=>!!parts[k],load,pic:k=>PIC[k],init,update,focus,shot,spots,watch:f=>heard=f,stats:()=>{const t=performance.now();for(let i=0;i<20;i++)sample(i,.4);const px=new Uint8Array(4),g=ren.getContext();present();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);busy=1;return {ms:(performance.now()-t)/20,tris:ren.info.render.triangles,n}}};
 })();
 
 ;
@@ -1577,11 +1579,11 @@ async function drawCard(v){const W=1080,H=1920,[c0,c1,ink]=DAWN[v.dawn],n=v.rows
   const g2=x.createLinearGradient(0,y0-80,0,y0-12);g2.addColorStop(0,rgba(c0,0));g2.addColorStop(1,c0);x.fillStyle=g2;x.fillRect(0,y0-80,W,H-y0+80);
   x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=ink;const text=[],put=(t,X,Y,w,z,max)=>{z=fit(t,w,z,max);x.fillText(t,X,Y);text.push([X,Y-z*.82,X+x.measureText(t).width,Y+z*.16]);return z};
   x.globalAlpha=.85;put('내인생 시뮬레이터',72,292,600,36,460);if(SITE){x.textAlign='right';x.font=`600 36px ${FACE9}`;x.fillText(SITE.replace(/^https?:\/\/|\/$/g,''),W-72,292);x.textAlign='left'}x.globalAlpha=1;
-  put(v.lead,72,384,700,64,W-144);const z=fit(v.big,800,268,W-132),Y=400+z*.88;put(v.big,62,Y,800,268,W-132);const z2=fit(v.sub,800,104,W-140),Y2=Y+34+z2*.9;put(v.sub,70,Y2,800,104,W-140);x.globalAlpha=.9;put(v.since,72,Y2+60,600,42,W-144);x.globalAlpha=1;
+  put(v.lead,72,384,700,64,W-144);const z=fit(v.big,800,268,W-132),Y=400+z*.88;put(v.big,62,Y,800,268,W-132);const z2=fit(v.sub,800,104,W-140),Y2=Y+34+(/,/.test(v.big)?z*.13:0)+z2*.9;put(v.sub,70,Y2,800,104,W-140);x.globalAlpha=.9;put(v.since,72,Y2+60,600,42,W-144);x.globalAlpha=1;
 
   x.fillStyle='#23211f';v.rows.forEach(([k,m],i)=>{const yy=y0+ROW9*(i+.72);x.textAlign='right';const t=money(m),zr=fit(t,700,42,520),w=x.measureText(t).width;x.fillText(t,W-72,yy);text.push([W-72-w,yy-zr*.82,W-72,yy+zr*.16]);x.textAlign='left';put(rowName(k,v.a,m),72,yy,600,42,W-180-w);x.fillStyle='rgba(35,33,31,.22)';x.fillRect(72,y0+ROW9*i-2,W-144,2);x.fillStyle='#23211f'});
   c.info={faces:P.faces,who:P.who,text,W,H,top:Y2+80,tap:[Y,Y2+76],rows:y0};return c}
-const has9=()=>window.__has3d===true;
+const has9=()=>window.__has3d===true&&!Scene3D.lost();
 
 const stillCut=(n,a)=>{const me=a.me|0,Y=a.y??30,b=n.replace(/\d+$/,''),i=+(n.match(/\d+$/)||[1])[0]-1,age=y=>y<4?'b':y<13?'k':y<20?'t':y<42?'y':y<65?'m':'o',P={f:[me+1+i,Y],kid:[me+[2,3,1,0,2][i%5],a.ages?.[i]??8],boss:[me+2,52],co:[me+[3,1,2][i%3],31],old:[me+[1,3,2,4][i%4],75],pal:[me+3,Y],man:[me+2,42]}[b];return b==='me'?face9(me,Y):b==='mate'?a.mate==='landlord'?me%2?'dad':'rich':a.mate==='ai'?'robot':'p'+((me+1)%4+1)+age(a.mate==='cyborg'?30:Y):P?'p'+(P[0]%4+1)+age(P[1]):CAST[b]?b:b==='staff'?'waiter':'mom'};
 const folk9=v=>v.o?v.o.cast:['me',...(isPair(v.a)||v.a.mate==='cyborg'||v.a.mate==='ai'?['mate']:v.a.mate==='friends'?['f','f2']:[]),...Array.from({length:v.a.kids},(_,i)=>'kid'+(i?i+1:''))];
@@ -1604,6 +1606,8 @@ const nite=v=>document.body.classList.toggle('nite',!!v);
 
 function stand(o,a,axo){if(!has3d)return flat9(o,a);const c=axo?SKYS.home:SETS[o.set]?.c||(o.set==='home'?['#f3efe6','#b5cdd0']:LIFEAIR);Scene3D.tint(1);Scene3D.air(...c);Scene3D.fade(a,()=>axo?Scene3D.look(a.huddle?{m:1,yaw:-.2,pi:.2,on:['me','mate','kids','pet'],gap:.55,min:4.6,k:1}:{m:1,yaw:-.42,pi:.24,on:['home','me','mate','kids'],gap:.25,min:5,k:.92},true):Show.shot(o,'mid',true))}
 function flat9(o,a){const box=$('stage'),c=!o||!SETS[o.set]?.c?LIFEAIR:SETS[o.set].c,H=box.clientHeight,v={o:o||{cast:['me']},a:a||{...S.a,me:S.me,y:S.age}},low=document.querySelector('#panel .low')?.offsetHeight||0;if(!H)return;needPics(v).then(()=>{const W2=box.clientWidth*2,foot=H-low-14,P=flatPhoto(v,W2,H*2,c[0],c[1],foot/H,Math.max(.2,Math.min(.46,(foot-190)/H))),f=q=>[q[0]/W2,q[1]/H/2,q[2]/W2,q[3]/H/2];window.__flat={head:n=>{const q=P.head(n);return q&&[q[0]/W2,q[1]/H/2,q[2]/H/2]},people:()=>P.who.map((n,i)=>({n,f:f(P.faces[i]),b:f(P.bodies[i])})),plates:()=>[]};P.c.className='flat';box.replaceChildren(P.c);Show.place()})}
+
+let gone9=0;const onGL=ok=>{clearInterval(gone9);if(ok||!has3d)return;let k=0;gone9=setInterval(()=>{if(document.hidden||++k<6)return;clearInterval(gone9);has3d=window.__has3d=false;no3=true;inRecap()&&!RP.end?turn(RP.n):fin()||scene()},500)};
 
 let reel=season()?-1:Math.random()*TRAILER.length|0,trailT=0;
 function trailer(){clearTimeout(trailT);if(!menu()||!(has3d||no3)||REELON||FR)return;const o=Show.parse(TRAILER[reel=(reel+1)%TRAILER.length]),id=reel,a={...freshA(),home:'rent',mate:'dual',me:S.me,y:34,axo:0,ages:o.cast.includes('kid')?[1]:[],on:{},show:{set:o.set,cast:o.cast,props:o.props},night:SETS[o.set]?.n};
@@ -1750,16 +1754,19 @@ async function send(){let r=null;try{r=await readyCard()}catch{}if(r&&hand()&&aw
 async function sendLink(){const u=link9();if(!u)return sheet('');if(hand()&&await share3({url:u},()=>sheet('',u)))return;if(await copy9(u))return toast('링크를 복사했습니다');sheet('',u)}
 const copy9=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{}const e=document.createElement('textarea');e.value=t;e.setAttribute('readonly','');e.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(e);e.select();e.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch{}e.remove();return ok};
 let tt=0;function toast(t){const e=$('toast');e.textContent=t;e.className='on';clearTimeout(tt);tt=setTimeout(()=>e.className='',2200)}
-function sheet(img,url=link9()){const e=$('sheet'),f=document.activeElement;e.innerHTML=`${img?`<img alt="${say9()}"><p>그림을 길게 눌러 저장</p>`:''}${url&&!img?'<label for="lk">길게 눌러 복사<input id="lk" readonly></label>':''}<div class="acts">${img&&(!hand()||dl)?'<button id="save">그림 저장</button>':''}${url&&img?'<button id="lcopy">링크 복사</button>':''}<button id="shut">닫기</button></div>`;if(img)e.querySelector('img').src=img;if($('lk')){$('lk').value=url;$('lk').select()}e.hidden=false;sheet.from=f;$('shut').focus({preventScroll:true})}
+
+const INAPP=/Instagram|KAKAOTALK|FBAN|FBAV|Threads|Line\/|NAVER\(|; wv\)/i.test(navigator.userAgent);
+function sheet(img,url=link9()){const e=$('sheet'),f=document.activeElement;e.classList.toggle('inapp',INAPP);e.innerHTML=`${img?`<img alt="${say9()}"><p>그림을 길게 눌러 저장${INAPP?'<small>저장이 안 되면 화면을 캡처해 주십시오.</small>':''}</p>`:''}${url&&!img?'<label for="lk">길게 눌러 복사<input id="lk" readonly></label>':''}<div class="acts">${img&&(!hand()||dl)?'<button id="save">그림 저장</button>':''}${url&&img?'<button id="lcopy">링크 복사</button>':''}<button id="shut">닫기</button></div>`;if(img)e.querySelector('img').src=img;if($('lk')){$('lk').value=url;$('lk').select()}e.hidden=false;sheet.from=f;$('shut').focus({preventScroll:true})}
 const shut=()=>{if($('sheet').hidden)return false;$('sheet').hidden=true;$('sheet').innerHTML='';sheet.from?.focus?.({preventScroll:true});return true};
 
 const guard=()=>{if(REELON)return;if(!menu()&&!history.state?.in)try{history.pushState({in:1},'')}catch{}};
 addEventListener('popstate',()=>{if(shut())return guard();if(menu())return;inRecap()?endRecap():$('home').click();guard()});
 addEventListener('hashchange',()=>{if(!menu())return;FR=readLife(location.hash);Show.end();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&shut())return;if(!inRecap()||e.repeat)return;if(e.key==='ArrowRight')turn(RP.n+1);if(e.key==='ArrowLeft')turn(RP.n-1);if(e.key===' '&&!e.target.closest('button')){e.preventDefault();RP.hold=RP.hold?0:1}});
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,id=b.id;
+let step9=-1e3;document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,id=b.id;
   if(id==='snd'){Sound.flip();b.textContent=Sound.on?'소리 끄기':'소리 켜기';return}
   if(id==='unit')return reUnit();if(id==='skip')return endRecap();if(id==='start')return enter();if(id==='any')return anyOne();if(id==='replay')return recap();
+  if((id==='home'&&asking()||id==='next')&&e.timeStamp-step9<300)return;/* 빠르게 두 번 누르면 한 장을 못 보고 지나갔다 */if(id==='home'||id==='next')step9=e.timeStamp;
   if(id==='home')return asking()?back():toMenu();
   if(id==='resume'){Show.end();S=saved;saved=null;render();return top()}
   if(id==='next')return next();if(D.sex)return +D.sex===S.me%2?0:meet(S.me^1);if(D.me)return meet(+D.me);if(D.i)return take(+D.i);
@@ -1784,7 +1791,7 @@ const REEL=[{me:0,now:'rent',age:31,pay:300,save:3000,a:{home:'seoul',job:'big',
 async function reel9(){Scene3D.rest();signs();for(let n=0;;n=(n+1)%REEL.length){const Z=REEL[n];S={...fresh(),...Z,a:{...freshA(),...Z.a}};sync();recap();while(RP)await nap(120);const v=mine();S.view='';render();hang(v);await nap(4600)}}
 const start=d=>{let v=d?.a?d:null;if(!v&&!REELON)try{v=JSON.parse(localStorage.getItem(KEY))}catch{}
   S=revive(v);S.step=Math.max(-1,Math.min(S.step,steps().length));S.cast=S.step===0?S.cast||0:0;S.view='';if(S.step>=0){saved=S;S={...fresh(),...keepMe()}}
-  const ok=!!window.THREE&&Scene3D.init($('stage'));no3=!ok;FR=REELON?null:readLife(location.hash);if(ok)Scene3D.watch(()=>Show.place());
+  const ok=!!window.THREE&&Scene3D.init($('stage'));no3=!ok;FR=REELON?null:readLife(location.hash);if(ok){Scene3D.watch(()=>Show.place());Scene3D.ongl(onGL)}
   try{render()}catch(e){console.error(e);S=fresh();saved=null;render()}if(ok){Scene3D.onpic(()=>{if(asking())scene()});Scene3D.load().then(()=>{has3d=window.__has3d=true;if(REELON)return reel9();render();setTimeout(more9,5000)})}if(window.early9&&menu())enter()/* 글이 다 오기 전에 누른 단추 */};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});

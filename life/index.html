@@ -15,7 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e9ebed'/%3E%3Cpath d='M5 14h22v13H5zM5 5h22v7H5z' fill='none' stroke='%231c2226' stroke-width='2'/%3E%3Cpath d='M15 27v-7h3v7z' fill='%23b8493a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
-<link rel="preload" as="script" href="three.a13f10ad.js"><link rel="preload" as="script" href="life.b7500978.js">
+<link rel="preload" as="script" href="three.a13f10ad.js"><link rel="preload" as="script" href="life.851fd5fc.js">
 <style>/* 밝은 하늘 아래 빈 땅에서 하나씩 세워 간다 */
 :root{color-scheme:light dark;--paper:light-dark(#f7f6f2,#1b1a18);--card:light-dark(#ffffff,#292724);--soft:light-dark(#ecebe5,#34312d);--ink:light-dark(#1f1d1b,#efece6);--grey:light-dark(#5c5852,#b5afa5);--line:light-dark(#cbc7be,#48443e);--hot:light-dark(#c8392b,#ef8f7f);--rev:light-dark(#faf9f6,#1b1a18);--bg:var(--paper);--serif:"Pretendard Variable","Apple SD Gothic Neo",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -123,7 +123,7 @@ button,select,textarea,.card,.beats div,.revs>div,.gantt,.way,.cq,.plans>div,.vs
 .receipt{transform:none;clip-path:none;padding:0;max-width:none}.receipt h3{text-align:left}.li{border-top:1px solid var(--line)}.sum{border-top:1px solid var(--ink)}
 .stamp{transform:none;border:0;padding:0;margin:20px 0 4px;font-size:22px}.four{background:none;padding:0}
 /* 장면 */
-.play main,.done main{display:block;position:relative;height:100dvh;min-height:0;padding:0;overflow:hidden}.done main{height:calc(100dvh - 56px)}
+.play main,.done main{display:block;position:relative;height:100vh;height:100dvh;min-height:0;padding:0;overflow:hidden}.done main{height:calc(100vh - 56px);height:calc(100dvh - 56px)}
 #stagebox{position:absolute;inset:0;border-radius:0;background:#e9ebed}#ov .me{fill:var(--ink);stroke:none}
 #load{position:absolute;inset:0;z-index:5;display:grid;place-content:center;margin:0;font-size:17px;color:var(--ink);background:#e9ebed;opacity:0;pointer-events:none;transition:opacity .25s}#load.on{opacity:1}
 #hd{position:absolute;z-index:4;left:0;right:0;top:0;height:52px;padding:0 24px;display:flex;align-items:center;gap:14px}.intro #hd{display:none}
@@ -220,7 +220,7 @@ button,select,textarea,.card,.beats div,.revs>div,.gantt,.way,.cq,.plans>div,.vs
 .low.fin2{gap:2px;padding-bottom:12px}.fin2 .go{min-height:56px;border-radius:12px;font-weight:600!important;font-size:18px}.low.fin2 .go{background:var(--ink);color:#fff}.fin2 .acts{justify-content:space-between;gap:8px}.fin2 .acts button{min-height:46px;font-size:16px;font-weight:600!important;padding:0 6px}
 .play .low .menu,.play .menu{gap:4px}.menu>#start{min-height:62px;font-size:20px;font-weight:600!important}.menu>div{display:flex;justify-content:center;gap:22px}.play .menu>div button{width:auto;flex:none;min-height:46px;font-size:16px;background:none!important;color:var(--ink)!important}
 #count{position:absolute;z-index:2;left:0;right:0;top:27%;text-align:center;font-size:150px;line-height:1;font-weight:800!important;letter-spacing:-.05em;color:#fff6e6;opacity:0;pointer-events:none}#count.on{animation:cnt .6s cubic-bezier(.2,1.5,.4,1) both}@keyframes cnt{from{opacity:0;transform:scale(1.7)}45%,100%{opacity:1;transform:none}}
-#sheet{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;background:#1c2226;color:#fff}#sheet[hidden]{display:none}#sheet img{display:block;max-width:100%;max-height:calc(100dvh - 140px);border-radius:10px;-webkit-touch-callout:default;user-select:auto}#sheet p{font-size:17px;font-weight:600}#sheet .acts{justify-content:center;gap:26px}#sheet button{background:none;color:#fff;font-size:17px;padding:0 6px;min-height:48px}#sheet label{color:#fff;font-size:17px}#sheet input{font:inherit;width:min(86vw,420px);min-height:52px;border:0;border-radius:10px;padding:0 14px;background:#fff;color:#1c2226}
+#sheet{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;background:#1c2226;color:#fff}#sheet[hidden]{display:none}#sheet img{display:block;max-width:100%;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);border-radius:10px;-webkit-touch-callout:default;user-select:auto}#sheet p{font-size:17px;font-weight:600;text-align:center}#sheet p small{display:block;font-size:15px;font-weight:500}#sheet.inapp img{max-height:calc(100vh - 166px);max-height:calc(100dvh - 166px)}button{touch-action:manipulation}#sheet .acts{justify-content:center;gap:26px}#sheet button{background:none;color:#fff;font-size:17px;padding:0 6px;min-height:48px}#sheet label{color:#fff;font-size:17px}#sheet input{font:inherit;width:min(86vw,420px);min-height:52px;border:0;border-radius:10px;padding:0 14px;background:#fff;color:#1c2226}
 #toast{position:fixed;z-index:21;left:50%;top:46%;transform:translateX(-50%);background:#1c2226;color:#fff;border-radius:10px;padding:11px 18px;font-size:16px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
 #stage canvas.flat{width:100%;height:100%}#board>.fine9{padding:22px 24px 34px}.fine9 p{font-size:13px;color:var(--grey);line-height:1.6}.ad9 #ad{min-height:100px}#board>.more{padding:14px 24px!important}
 .nite :is(#home,#skip),.nite.intro .t:not(.fin) h1,.nite.intro:not(.fr) .menu>div button{color:#fff6e6!important}.nite #prog .span{background:#fff6e640}.nite #prog u{background:#fff6e6}.nite.intro:not(.fr) .menu>#start{background:#fff6e6;color:#1c2226}
@@ -234,7 +234,7 @@ button,select,textarea,.card,.beats div,.revs>div,.gantt,.way,.cq,.plans>div,.vs
 .hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .vs9{color:#23211f;font-size:17px;font-weight:600;line-height:1.4;text-align:center;text-wrap:balance;margin:0 auto 8px;width:fit-content;padding:6px 14px;border-radius:12px;background:var(--s1)}@media(max-height:700px){.vs9{font-size:15px;line-height:1.35;padding:5px 12px}}
 .carded #home{color:var(--t1)!important}.carded .low.fin2 .acts button,.carded .menu>div button{color:#23211f!important}.carded .low.fin2 .go,.carded .menu>#start{background:#23211f!important;color:#fff6e6!important}
-@media(max-height:720px){.done main{height:100dvh}}
+@media(max-height:720px){.done main{height:100vh;height:100dvh}}
 @media(prefers-reduced-motion:reduce){#card .pop9{animation:none}}
 
 /* ---------- 12-28: 누구로 살까, 리캡, 견적 ---------- */
@@ -257,7 +257,7 @@ button,select,textarea,.card,.beats div,.revs>div,.gantt,.way,.cq,.plans>div,.vs
 .money p{min-height:44px}#ed{margin-top:0;border-top:0}
 #main.come::after{content:'';position:absolute;inset:0;z-index:9;background:#fffefa;pointer-events:none;animation:come .6s ease-out both}@keyframes come{to{opacity:0}}@media(prefers-reduced-motion:reduce){#main.come::after{animation:none;opacity:0}}
 /* 릴스 판: 단추를 빼고, 인스타 단추 자리(위 13%, 아래 17.7%)는 바탕으로 이어 둔다 */
-.reel main,.reel.done main{height:100dvh}.reel .rc{background:linear-gradient(#fbf9f400,#fbf9f4e0 26px,#fbf9f4b8 86px,#fbf9f400 190px)}.reel .rc .money::after{content:'';position:absolute;left:0;right:0;top:100%;height:30vh;background:#fffefa}.reel .rc::before{top:-20vh;bottom:-20vh}.reel .low.fin2,.reel #board{display:none!important}
+.reel main,.reel.done main{height:100vh;height:100dvh}.reel .rc{background:linear-gradient(#fbf9f400,#fbf9f4e0 26px,#fbf9f4b8 86px,#fbf9f400 190px)}.reel .rc .money::after{content:'';position:absolute;left:0;right:0;top:100%;height:30vh;background:#fffefa}.reel .rc::before{top:-20vh;bottom:-20vh}.reel .low.fin2,.reel #board{display:none!important}
 
 /* 견적의 둘째 줄: 누르면 다른 것으로 잰다 */
 #unit{position:absolute;left:40px;width:1000px;background:none;border:0;padding:0;pointer-events:auto;cursor:pointer;border-radius:24px}#unit i{position:absolute;left:32px;top:calc(100% + 10px);font:600 32px/1 "Pretendard Variable","Apple SD Gothic Neo",sans-serif;font-style:normal;color:#23211f;background:#fffefae6;border-radius:40px;padding:17px 26px}#unit:active{background:#fff2}#unit:focus:not(:focus-visible){outline:0}
@@ -267,10 +267,10 @@ button,select,textarea,.card,.beats div,.revs>div,.gantt,.way,.cq,.plans>div,.vs
 <header id="hd"><button id="home">메뉴</button><div id="prog"></div></header>
 <main id="main">
 <section id="stagebox" aria-label="미래 모형"><div id="stage"></div><canvas id="fx" aria-hidden="true"></canvas><div id="card" hidden></div><div id="tagme" aria-hidden="true">나</div><div id="bubs" aria-live="polite"></div></section>
-<section id="panel"><div class="t"><h1>내인생 시뮬레이터</h1></div><nav class="low menu"><button id="start" onclick="window.early9=1">시작하기</button></nav></section>
+<section id="panel"><div class="t"><h1>내인생 시뮬레이터</h1></div><nav class="low menu"><button id="start" onclick="window.early9=1;this.textContent='여는 중입니다'">시작하기</button></nav></section>
 </main>
 <div id="board"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="그림 저장" hidden></div><p id="toast" role="status"></p>
 <section id="report" aria-label="이 인생, 진짜로 사는 법"></section>
-<script>(function(){var l=["three.a13f10ad.js","life.b7500978.js"];function go(i,n){if(i===l.length)return;var s=document.createElement('script');s.src=l[i]+(n?'?r='+n:'');s.onload=function(){go(i+1,0)};s.onerror=function(){s.remove();if(n<5)setTimeout(function(){go(i,n+1)},400*(n+1));else{var b=document.getElementById('start');b.textContent='연결이 끊겼습니다. 다시 열기';b.onclick=function(){location.reload()}}};document.body.appendChild(s)}go(0,0)})()</script>
+<script>(function(){var l=["three.a13f10ad.js","life.851fd5fc.js"];function go(i,n){if(i===l.length)return;var s=document.createElement('script');s.src=l[i]+(n?'?r='+n:'');s.onload=function(){go(i+1,0)};s.onerror=function(){s.remove();if(n<5)setTimeout(function(){go(i,n+1)},400*(n+1));else{var b=document.getElementById('start');b.textContent='연결이 끊겼습니다. 다시 열기';b.onclick=function(){location.reload()}}};document.body.appendChild(s)}go(0,0)})()</script>
 </body></html>
