@@ -15,7 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e9ebed'/%3E%3Cpath d='M5 14h22v13H5zM5 5h22v7H5z' fill='none' stroke='%231c2226' stroke-width='2'/%3E%3Cpath d='M15 27v-7h3v7z' fill='%23b8493a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
-<link rel="preload" as="script" href="three.a13f10ad.js"><link rel="preload" as="script" href="life.b0bc17d1.js">
+<link rel="preload" as="script" href="three.a13f10ad.js"><link rel="preload" as="script" href="life.7c08b3ef.js">
 <style>/* 밝은 하늘 아래 빈 땅에서 하나씩 세워 간다 */
 :root{color-scheme:light dark;--paper:light-dark(#f7f6f2,#1b1a18);--card:light-dark(#ffffff,#292724);--soft:light-dark(#ecebe5,#34312d);--ink:light-dark(#1f1d1b,#efece6);--grey:light-dark(#5c5852,#b5afa5);--line:light-dark(#cbc7be,#48443e);--hot:light-dark(#c8392b,#ef8f7f);--rev:light-dark(#faf9f6,#1b1a18);--bg:var(--paper);--serif:"Pretendard Variable","Apple SD Gothic Neo",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -176,7 +176,7 @@ button,select,textarea,.card,.beats div,.revs>div,.gantt,.way,.cq,.plans>div,.vs
 #flash{z-index:2;background:#fff;opacity:0}#flash.on{animation:flash .45s ease-out}@keyframes flash{8%{opacity:.92}}
 #tagme{position:absolute;z-index:2;left:0;top:0;width:30px;height:24px;border-radius:7px;background:#23211f;color:#fff;font-size:14px;font-weight:600;line-height:24px;text-align:center;pointer-events:none;opacity:0}#tagme.on{opacity:1}#tagme::after{content:"";position:absolute;left:10px;top:23px;border:5px solid transparent;border-top:7px solid #23211f}
 .bub{position:absolute;left:0;top:0;width:max-content;max-width:232px;font-size:18px;font-weight:600;line-height:1.28;text-align:center;letter-spacing:-.02em;text-wrap:balance;color:#23211f;visibility:hidden}
-.bub{transform-origin:0 0}.bub.on{transition:transform .16s ease-out}.bub.on,.bub.off{visibility:visible}.bub>div{position:relative;transform-origin:var(--ox,50%) var(--oy,120%)}.bub span{position:relative;display:block;padding:10px 15px 11px}
+.bub{transform-origin:0 0}.bub.on,.bub.off{visibility:visible}.bub>div{position:relative;transform-origin:var(--ox,50%) var(--oy,120%)}.bub span{position:relative;display:block;padding:10px 15px 11px}
 .bub svg{position:absolute;left:-60px;top:-60px;width:calc(100% + 120px);height:calc(100% + 120px);max-width:none;pointer-events:none}.bub path{fill:var(--b)}.bub .dk{opacity:.17}.bub .dk path{fill:#23211f}
 .bub.on>div{animation:popin .38s cubic-bezier(.2,1.5,.4,1) both}.bub.off>div{animation:popout .17s ease-in both}@keyframes popin{0%{transform:scale(.1) rotate(-14deg)}62%{transform:scale(1.13) rotate(3deg)}100%{transform:none}}@keyframes popout{to{transform:scale(.2) rotate(9deg);opacity:0}}
 .yell{--b:#c8392b;color:#fff;font-size:22px;font-weight:700;max-width:min(250px,66vw)}.yell span{padding:21px 30px 22px}.yell.on span{animation:jolt .5s .34s both}@keyframes jolt{0%,100%{transform:none}30%{transform:rotate(3deg) scale(1.05)}65%{transform:rotate(-3deg)}}
@@ -224,7 +224,7 @@ button,select,textarea,.card,.beats div,.revs>div,.gantt,.way,.cq,.plans>div,.vs
 #toast{position:fixed;z-index:21;left:50%;top:46%;transform:translateX(-50%);background:#1c2226;color:#fff;border-radius:10px;padding:11px 18px;font-size:16px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
 #stage canvas.flat{width:100%;height:100%}#board>.fine9{padding:22px 24px 34px}.fine9 p{font-size:13px;color:var(--grey);line-height:1.6}.fine9 .by9{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:15px;margin-bottom:6px}.by9 a{color:var(--ink);font-weight:600;min-height:44px;display:inline-flex;align-items:center;user-select:text;-webkit-user-select:text}.ad9 #ad{min-height:100px}#board>.more{padding:14px 24px!important}
 .nite :is(#home,#skip),.nite.intro .t:not(.fin) h1,.nite.intro:not(.fr) .menu>div button{color:#fff6e6!important}.nite #prog .span{background:#fff6e640}.nite #prog u{background:#fff6e6}.nite.intro:not(.fr) .menu>#start{background:#fff6e6;color:#1c2226}
-.reel .t.fin{top:calc(var(--ry) + var(--ru)*257);left:calc(var(--ru)*72);right:0}.reel .low{height:calc(var(--ry) + var(--ru)*340)}.reel .t.fin p{font-size:calc(var(--ru)*var(--z,36));line-height:1.2;white-space:nowrap;margin:0 0 calc(var(--ru)*14)}.reel .t.fin .nm{opacity:.82}.reel .t.fin h2{font-size:calc(var(--ru)*150);line-height:1}.reel1 .menu{visibility:hidden}.reel1 .t:not(.fin),.reel.carded #veil{visibility:hidden}.reel #card .face9{-webkit-mask:linear-gradient(#000 88%,#0000);mask:linear-gradient(#000 88%,#0000)}.reel.soft9 #card .face9{animation:reel1 .45s both}@keyframes reel1{0%{opacity:0}}.reel #card.out{animation:reel2 .6s both}@keyframes reel2{to{opacity:0}}.reel.soft8.carded #stage{animation:reel3 .45s both}@keyframes reel3{0%{visibility:visible}to{visibility:hidden}}
+.reel .t.fin{top:calc(var(--ry) + var(--ru)*257);left:calc(var(--ru)*72);right:0}.reel .low{height:calc(var(--ry) + var(--ru)*340)}.reel .t.fin p{font-size:calc(var(--ru)*var(--z,36));line-height:1.2;white-space:nowrap;margin:0 0 calc(var(--ru)*14)}.reel .t.fin .nm{opacity:.82}.reel .t.fin h2{font-size:calc(var(--ru)*150);line-height:1}.reel1 .menu{visibility:hidden}.reel1 .intro .t:not(.fin),.reel.carded #veil{visibility:hidden}.reel #card .face9{-webkit-mask:linear-gradient(#000 88%,#0000);mask:linear-gradient(#000 88%,#0000)}.reel.soft9 #card .face9{animation:reel1 .45s both}@keyframes reel1{0%{opacity:0}}.reel #card.out{animation:reel2 .6s both}@keyframes reel2{to{opacity:0}}.reel.soft8.carded #stage{animation:reel3 .45s both}@keyframes reel3{0%{visibility:visible}to{visibility:hidden}}
 @media(max-height:620px){.t.fin .sub{display:none}}.vs9.sub{display:block!important}
 #tag,#tick{white-space:nowrap}
 
@@ -272,11 +272,28 @@ button,select,textarea,.card,.beats div,.revs>div,.gantt,.way,.cq,.plans>div,.vs
 .env.open #open9{transform:scale(1.5) rotate(16deg);opacity:0}.env.open .flap{transform:rotateX(180deg);z-index:1}.env.open .pic{overflow:visible;clip-path:inset(-200vh -20px 0 -20px)}.env.open .pic canvas{animation:envup 1.25s .45s cubic-bezier(.35,.05,.2,1) both}@keyframes envup{100%{transform:translateY(-52%)}}
 .env.full .box{transition:transform .46s ease-in,opacity .3s .16s;transform:scale(1.5) translateY(18%);opacity:0;animation:none}
 /* 릴스 판: 단추를 빼고, 인스타 단추 자리(위 13%, 아래 17.7%)는 바탕으로 이어 둔다 */
-.reel main,.reel.done main{height:100vh;height:100dvh}.reel .rc{background:linear-gradient(#fbf9f400,#fbf9f4e0 26px,#fbf9f4b8 86px,#fbf9f400 190px)}.reel .rc .money::after{content:'';position:absolute;left:0;right:0;top:100%;height:30vh;background:#fffefa}.reel .rc::before{top:-20vh;bottom:-20vh}.reel .low.fin2,.reel #board{display:none!important}
+.reel main,.reel.done main{height:100vh;height:100dvh}.reel .rc{background:none}.reel .rc .bars{top:4px}.reel .rc .bars i{background:#fffefa8c}.reel .env small{display:none}.reel .env.full .box{transform:none;opacity:1;transition:none}.reel .rc .money::after{content:'';position:absolute;left:0;right:0;top:calc(100% - 1px);height:30vh;background:#fffefa}.reel .rc::before{top:-20vh;bottom:-20vh}.reel .low.fin2,.reel #board{display:none!important}
 
 /* 견적의 둘째 줄: 누르면 다른 것으로 잰다 */
 #unit{position:absolute;left:40px;width:1000px;background:none;border:0;padding:0;pointer-events:auto;cursor:pointer;border-radius:24px}#unit i{position:absolute;left:32px;top:calc(100% + 10px);font:600 32px/1 "Pretendard Variable","Apple SD Gothic Neo",sans-serif;font-style:normal;color:#23211f;background:#fffefae6;border-radius:40px;padding:17px 26px}#unit:active{background:#fff2}#unit:focus:not(:focus-visible){outline:0}
 .money #bal.long{font-size:min(34px,8.6vw)}
+/* 잠금화면 받기 */
+.low.fin2 .lk9{-webkit-tap-highlight-color:transparent;min-height:44px;border-radius:12px;background:#23211f1a;color:#23211f!important;font-size:16.5px;font-weight:600!important;margin-top:6px}.wait9{display:grid;justify-items:center;gap:26px}.wait9 i{width:72px;height:156px;border:4px solid #fff;border-radius:16px;position:relative;overflow:hidden}.wait9 i::after{content:'';position:absolute;left:0;right:0;top:0;height:46px;background:#fff6;animation:wait9 1.3s ease-in-out infinite alternate}@keyframes wait9{from{transform:translateY(-10px)}to{transform:translateY(112px)}}
+/* 남들은 뭘 골랐나, 현실 설계(crowd.js) */
+.they9{margin-top:36px}.priv9{font-size:14px;color:var(--grey);margin-top:14px}
+.plan9 h3{font-size:24px;line-height:1.35}.plan9 .ask9{font-size:19px;font-weight:600;margin:4px 0 10px!important;text-wrap:balance}.can9{color:var(--grey);margin:0 0 12px!important}.plan9 ul{list-style:none;margin:0 0 22px;padding:0}.plan9 li{padding:9px 0;border-top:1px solid var(--line)}.plan9 li:last-child{border-bottom:1px solid var(--line)}
+#board .plan9 :is(.go,.ig9){display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:12px!important;background:var(--ink)!important;color:#fff;font-size:18px;font-weight:600;text-decoration:none}.yes9{font-weight:600;margin:0 0 12px!important}.cnt9{text-align:center;color:var(--grey);font-size:16px;margin:12px 0 0!important}.cnt9[hidden]{display:none}
+/* 낮은 폰에서도 누르는 곳은 44점 */
+@media(max-height:700px){html:not(.reel1) .play .low .opts{gap:4px 6px}html:not(.reel1) .play .low .opts button{min-height:44px}}#hd #home{min-width:44px;text-align:left;margin-right:-19px;position:relative;z-index:1}
+#ed label.no{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}#ed label.no input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--hot)}
+/* 아이폰(12-28): 아래로 당겨도 화면이 딸려 내려와 새로고침되지 않게 하고, 그림을 두 번 눌러도 확대되지 않게 한다. 길게 눌러도 화면의 글이 파랗게 잡히지 않는다(저장할 그림과 링크 칸은 그대로 잡힌다) */
+html{overscroll-behavior-y:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}#main,button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#sheet{-webkit-user-select:none;user-select:none}#sheet input{-webkit-user-select:text;user-select:text}
+/* 고치기 칸: 아이폰은 기본 모양 그대로면 높이 48이 안 먹어 28로 납작하다. 아이폰에서만 화살표를 직접 그린다. 글자는 16부터 눌러도 화면이 확대되지 않는다(예전 iOS) */
+@supports(-webkit-touch-callout:none){#ed select{-webkit-appearance:none;appearance:none;font-size:16px;border-right:0;padding-right:26px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235d666b' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center}}
+@media(hover:none){button.go:hover,button[aria-pressed=true]:hover{opacity:1}}
+
+/* 하고 싶은 일 열여섯: 네 칸씩 네 줄(집은 세 칸 다섯 줄) */
+.low .c4{grid-template-columns:repeat(4,minmax(0,1fr))}.low .c4 button{padding:4px 2px!important;font-size:15px!important;letter-spacing:-.04em!important}@media(max-width:379px){.low .c4 button{font-size:13.5px!important}}
 </style>
 </head><body class="play intro">
 <header id="hd"><button id="home">메뉴</button><div id="prog"></div></header>
@@ -287,5 +304,5 @@ button,select,textarea,.card,.beats div,.revs>div,.gantt,.way,.cq,.plans>div,.vs
 <div id="board"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="그림 저장" hidden></div><p id="toast" role="status"></p>
 <section id="report" aria-label="이 인생, 진짜로 사는 법"></section>
-<script>(function(){var l=["three.a13f10ad.js","life.b0bc17d1.js"];function go(i,n){if(i===l.length)return;var s=document.createElement('script');s.src=l[i]+(n?'?r='+n:'');s.onload=function(){go(i+1,0)};s.onerror=function(){s.remove();if(n<5)setTimeout(function(){go(i,n+1)},400*(n+1));else{var b=document.getElementById('start');b.textContent='연결이 끊겼습니다. 다시 열기';b.onclick=function(){location.reload()}}};document.body.appendChild(s)}go(0,0)})()</script>
+<script>(function(){var l=["three.a13f10ad.js","life.7c08b3ef.js"];function go(i,n){if(i===l.length)return;var s=document.createElement('script');s.src=l[i]+(n?'?r='+n:'');s.onload=function(){go(i+1,0)};s.onerror=function(){s.remove();if(n<5)setTimeout(function(){go(i,n+1)},400*(n+1));else{var b=document.getElementById('start');b.textContent='연결이 끊겼습니다. 다시 열기';b.onclick=function(){location.reload()}}};document.body.appendChild(s)}go(0,0)})()</script>
 </body></html>
