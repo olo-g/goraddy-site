@@ -21,7 +21,11 @@ const Q = [
  {v:'pangyo',t:'판교 단독주택',s:'집 한가운데에 마당이 있습니다.',c:280000,own:1,cap:1},
  {v:'gang',t:'강남 재건축 아파트',s:'재건축은 곧 된다고 합니다. 10년 전에도 그랬습니다.',c:345000,own:1,cap:1},
  {v:'pent',t:'펜트하우스',s:'불꽃축제 날에 친척이 모입니다.',c:1000000,own:1,cap:1},
- {v:'mansion',t:'대저택',s:'대문에서 현관까지 차로 갑니다.',c:3000000,own:1,cap:1}]},
+ {v:'mansion',t:'대저택',s:'대문에서 현관까지 차로 갑니다.',c:3000000,own:1,cap:1},
+
+ {v:'deep',far:1,t:'바다 밑 집',s:'창밖이 전부 바다입니다. 빨래는 안 마릅니다.',c:18000000,own:1,cap:1},
+ {v:'mind',far:1,t:'뇌 연결 가상 세계',s:'머릿속은 대저택이고, 몸은 캡슐에 누워 있습니다.',c:87000000,own:1,cap:1},
+ {v:'mars',far:1,t:'화성 집',s:'마당이 넓습니다. 나가려면 우주복을 입어야 합니다.',c:1340000000,own:1,cap:1}]},
 {k:'job',t:'내가 하고 싶은 일',n:'하는 일',o:[
  {v:'none',t:'백수',s:'출근을 안 해도 됩니다. 월급도 안 들어옵니다.',p:0},
  {v:'alba',t:'편의점 알바',s:'폐기 도시락으로 식비를 아낄 수 있습니다.',p:200},
@@ -339,9 +343,9 @@ const rand=L=>L[Math.random()*L.length|0];
 function anyLife(){const a=freshA();for(const q of Q)if(ASK.includes(q.k))a[q.k]=rand(q.o.filter(o=>!o.off)).v;if(!isPair(a))a.wed='paper';return a}
 const nowList=()=>NOWHOMES;
 
-const EVN=[...JSON.stringify([4,Q.map(q=>[q.k,q.o.map(o=>o.v)])])].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7);
+const evn=far=>[...JSON.stringify([4,Q.map(q=>[q.k,q.o.filter(o=>far||!o.far).map(o=>o.v)])])].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7),EVN=evn(1),EVN0=evn(0);// EVN0: 비싼 집 셋(far)을 더하기 전의 기록. 고른 것을 이름(v)으로 적어 두어서 그대로 이어 간다
 function revive(v){if(!v||typeof v!=='object'||!v.a)return fresh();const n=(x,d)=>Number.isFinite(x)?x:d,f=fresh(),keep={age:Math.max(20,Math.min(60,n(v.age,f.age))),pay:Math.max(0,n(v.pay,f.pay)),save:Math.max(0,n(v.save,f.save)),me:Math.max(0,Math.min(7,n(v.me,0)|0)),now:NOWHOMES.some(o=>o.v===v.now)?v.now:f.now};
-  if(v.ev!==EVN)return {...f,...keep};return {...f,...v,...keep,a:{...freshA(),...v.a},c:{...freshC(),...v.c},done:v.done||{},hist:v.hist||[],u:typeof UNITS!=='undefined'&&unitOf(v.u)?v.u:'',uh:Array.isArray(v.uh)?v.uh.filter(k=>unitOf(k)).slice(-8):[]}}
+  if(v.ev!==EVN&&v.ev!==EVN0)return {...f,...keep};return {...f,...v,...keep,a:{...freshA(),...v.a},c:{...freshC(),...v.c},done:v.done||{},hist:v.hist||[],u:typeof UNITS!=='undefined'&&unitOf(v.u)?v.u:'',uh:Array.isArray(v.uh)?v.uh.filter(k=>unitOf(k)).slice(-8):[]}}
 
 ;
 
@@ -350,6 +354,12 @@ function revive(v){if(!v||typeof v!=='object'||!v.a)return fresh();const n=(x,d)
 
 const IN=k=>S.now===k,TINY=()=>['gosi','base','rent'].includes(S.now),HUGE=a=>['pent','mansion'].includes(a.home),FOLKS=a=>1+(isPair(a)?1:0)+a.kids;
 const RX=[
+['job',a=>a.home==='mars'&&a.job==='alba','화성에 하나뿐인 편의점입니다. 손님도 거의 없습니다.'],
+['kids',a=>a.home==='mars'&&a.kids>0&&a.kids<4,'아이에게 지구가 어디 있는지 가르쳐야 합니다.'],
+['pet',a=>a.home==='mind'&&['dog','both'].includes(a.pet),'산책도 누워서 다녀옵니다.'],
+['pet',a=>a.home==='deep'&&['cat','cats','both'].includes(a.pet),'고양이가 하루 종일 창밖의 물고기를 봅니다.'],
+['car',a=>a.home==='mars'&&a.car==='bus','화성에는 아직 버스 노선이 없습니다.'],
+['car',a=>a.home==='deep'&&['used','sedan','sport','driver'].includes(a.car),'바다 밑에는 달릴 길이 없습니다. 세워만 둡니다.'],
 ['job',a=>IN('gosi')&&a.job==='chair','옆방 사람이 우리 회사 신입 사원입니다.'],
 ['job',a=>TINY(a)&&a.job==='land','건물이 있는데 본인은 월세로 삽니다.'],
 ['job',a=>IN('parents')&&a.job==='none','부모님이 출근하실 때 아직 자고 있습니다.'],
@@ -395,7 +405,7 @@ const nowSay=o=>o.s||'';
 
 const TALK={
 home:{gosi:['me. 누우면 발이 벽에 닿네.','off. 저기요, 조용히 좀 해 주세요.'],base:['me. 지금 밤이야?','off. 아니요, 오후 두 시예요.'],parents:['me~ 엄마, 나 왔어.','off. 언제 나간다고 했지?'],rent:['me~ 그래도 내 방이다.','off. 옆집인데요, 소리가 다 들려요.'],local:['me. 다들 언제 놀러 올래?','off. 서울 올라오면 연락해.'],jeonse:['me. 벌써 2년이 됐어?','off. 보증금 5천만 원 올릴게요.'],
- yard:['me~ 상추가 잘 자랐네.','off. 어제 고라니가 먹던데요.'],jeju:['me~ 창문 열면 바다야.','off. 나 이번 주말에 가도 돼?'],metro:['me~ 새집 냄새 난다.','off. 회사까지는 얼마나 걸려?'],hanok:['me. 저기, 여기 집인데요.','man. 사진 한 장만 찍을게요.'],shoph:['me~ 나도 이제 건물주다.','off. 사장님, 화장실 물 새요.'],seoul:['me. 이게 서울 평균이라고요?','boss. 네, 대출 상담은 이쪽입니다.'],city:['me~ 이제 밤에 뛰어도 된다.','off. 감이 담 밖으로 떨어졌어요.'],river:['me~ 집에서 한강이 보여.','off. 저 다리는 이름이 뭐야?'],pangyo:['me~ 집 안에 마당이 있어.','off. 유리창은 누가 닦아?'],gang:['me. 녹물이 나오는데요.','off. 그래서 비싼 거예요.'],pent:['me~ 여기서 불꽃축제가 다 보여.','off. 우리 친척인 거 알지?'],mansion:['me. 현관까지 멀어요?','staff. 차로 모시겠습니다.']},
+ yard:['me~ 상추가 잘 자랐네.','off. 어제 고라니가 먹던데요.'],jeju:['me~ 창문 열면 바다야.','off. 나 이번 주말에 가도 돼?'],metro:['me~ 새집 냄새 난다.','off. 회사까지는 얼마나 걸려?'],hanok:['me. 저기, 여기 집인데요.','man. 사진 한 장만 찍을게요.'],shoph:['me~ 나도 이제 건물주다.','off. 사장님, 화장실 물 새요.'],seoul:['me. 이게 서울 평균이라고요?','boss. 네, 대출 상담은 이쪽입니다.'],city:['me~ 이제 밤에 뛰어도 된다.','off. 감이 담 밖으로 떨어졌어요.'],river:['me~ 집에서 한강이 보여.','off. 저 다리는 이름이 뭐야?'],pangyo:['me~ 집 안에 마당이 있어.','off. 유리창은 누가 닦아?'],gang:['me. 녹물이 나오는데요.','off. 그래서 비싼 거예요.'],pent:['me~ 여기서 불꽃축제가 다 보여.','off. 우리 친척인 거 알지?'],mansion:['me. 현관까지 멀어요?','staff. 차로 모시겠습니다.'],deep:['me~ 택배는 문 앞에 두세요.','off. 문 앞이 바다인데요.'],mind:['me~ 여기서는 내가 집주인이야.','off. 밥은 먹고 누워 있는 거지?'],mars:['me. 치킨 배달되나요?','off. 네. 일곱 달 걸려요.']},
 job:{none:['me. 내일부터 출근 안 해요.','mom. 회사에서 잘렸니?'],alba:['me. 봉투 필요하세요?','co. 아니요. 아, 주세요.'],small:['me. 저 먼저 퇴근하겠습니다.','boss~ 벌써? 우린 가족이잖아.'],gov:['me. 그건 옆 창구입니다.','man. 옆에서 여기로 가래요.'],rider:['me. 문 앞에 두고 갑니다.','man. 벨 누르지 말라고 썼는데요.'],shop:['me~ 어서 오세요. 첫 손님이세요.','mom~ 엄마야.'],big:['me. 엄마, 나 붙었어.','mom~ 이모한테 벌써 말했다.'],doc:['me. 그냥 감기입니다.','old. 인터넷에는 큰 병이라던데요.'],tuber:['me~ 오늘은 먹방입니다.','co. 식었어요. 다시 찍을게요.'],land:['me~ 월세 들어왔다.','co. 사장님, 천장에서 물 새요.'],chair:['me. 내 농담이 재미없었나?','staff~ 아닙니다, 회장님. 하하.']},
 mate:{solo:['me. 치킨 한 마리 주세요.','off. 젓가락은 몇 개 드릴까요?'],friends:['me. 오늘 설거지 누구야?','f. 어제는 내가 했어.'],ai:['me~ 오늘 힘들었어.','mate~ 고생했어. 결제일은 25일이야.'],cyborg:['me. 내 말 듣고 있어?','mate. 잠깐만, 업데이트 중이야.'],single:['me~ 나만 믿어.','mate~ 믿지. 근데 카드값 봤어?'],dual:['me~ 우리 월급날이 두 번이야.','mate. 카드값 나가는 날도 두 번이야.'],landlord:['me~ 첫눈에 반했어요.','mate. 저한테요, 건물한테요?'],heir:['me~ 여기 떡볶이 맛있어.','mate. 이건 어떻게 먹는 거야?']},
 wed:{paper:['me. 벌써 끝났어?','mate~ 응. 국밥 먹으러 가자.'],small:['me. 작게 하기로 했잖아.','mate. 이게 작게 한 거래.'],avg:['me~ 와 주셔서 감사합니다.','off. 뷔페는 몇 층이에요?'],hotel:['me. 이 꽃은 다 어떻게 해?','mate~ 이모들이 벌써 챙기셨어.'],top:['me. 저분은 누구야?','mate. 나도 몰라. 일단 웃어.']},
@@ -407,7 +417,7 @@ old:{farm:['me~ 상추 좀 가져가.','old. 어제도 줬잖아.'],park:['me. �
 const talkOf=(k,v,now)=>TALK[k]?.[v]||(k==='home'?[now?'me. 지금은 여기 살아요.':'me~ 여기서 살고 싶다.']:[]);
 
 const SHOUT={
-home:{gosi:'me! 아야! 또 발 찧었다!',base:'me! 앗! 벌레다!',parents:'off! 밥 먹어라!!',rent:'me! 독립이다!!',local:'me! 내 집이다!!',jeonse:'me! 5천을 더요?!',yard:'me! 아뿔싸! 고라니다!',jeju:'me! 바다다!!',metro:'me! 아뿔싸! 막차 놓쳤다!',hanok:'me! 쿵! 또 문틀에 박았다!',shoph:'me! 월세 들어왔다!!',seoul:'me! 얼마라고요?!',city:'me! 이제 뛰어도 된다!!',river:'me! 한강이다!!',pangyo:'me! 쿵! 유리였네!',gang:'me! 아뿔싸! 녹물이다!',pent:'me! 귀가 먹먹하다!!',mansion:'me! 아뿔싸! 길 잃었다!'},
+home:{gosi:'me! 아야! 또 발 찧었다!',base:'me! 앗! 벌레다!',parents:'off! 밥 먹어라!!',rent:'me! 독립이다!!',local:'me! 내 집이다!!',jeonse:'me! 5천을 더요?!',yard:'me! 아뿔싸! 고라니다!',jeju:'me! 바다다!!',metro:'me! 아뿔싸! 막차 놓쳤다!',hanok:'me! 쿵! 또 문틀에 박았다!',shoph:'me! 월세 들어왔다!!',seoul:'me! 얼마라고요?!',city:'me! 이제 뛰어도 된다!!',river:'me! 한강이다!!',pangyo:'me! 쿵! 유리였네!',gang:'me! 아뿔싸! 녹물이다!',pent:'me! 귀가 먹먹하다!!',mansion:'me! 아뿔싸! 길 잃었다!',deep:'me! 아뿔싸! 창문 열 뻔했다!',mind:'me! 앗! 나도 복근이 있다!',mars:'me! 아뿔싸! 막차가 2년 뒤다!'},
 job:{none:'me! 월요일인데 늦잠이다!!',alba:'me! 어서 오세요!!',small:'me! 아뿔싸! 오늘도 회식!',gov:'me! 합격이다!!',rider:'me! 아뿔싸! 옆 동이었네!',shop:'me! 첫 손님이다!!',big:'me! 붙었다!!',doc:'me! 다음 분!!',tuber:'me! 아뿔싸! 녹화 안 눌렀다!',land:'me! 월세 들어왔다!!',chair:'staff! 회장님 오십니다!!'},
 mate:{solo:'me! 닭 다리 두 개 다 내 거!!',friends:'f! 오늘 설거지 누구야!!',ai:'me! 아뿔싸! 배터리 1퍼센트!',cyborg:'me! 업데이트가 세 시간?!',single:'me! 아뿔싸! 카드값!',dual:'me! 월급날이다!!',landlord:'me! 첫눈에 반했다!!',heir:'me! 이 차가 네 차라고?!'},
 wed:{paper:'me! 끝났다! 국밥 먹자!',small:'me! 아뿔싸! 이모를 안 불렀다!',avg:'me! 아뿔싸! 반지 어디 갔지?',hotel:'me! 밥값이 얼마라고요?!',top:'me! 아뿔싸! 내 자리가 없다!'},
@@ -505,7 +515,7 @@ const grain=()=>geo('grain',()=>tex((x,n,r)=>{x.fillStyle='#fff';x.fillRect(0,0,
 const brickT=()=>geo('brick',()=>tex((x,n,r)=>{x.fillStyle='#bdbdb9';x.fillRect(0,0,n,n);for(let j=0;j<16;j++)for(let i=-1;i<8;i++){const v=205+r()*50|0;x.fillStyle=`rgb(${v},${v},${v-2})`;x.fillRect(i*32+(j%2)*16+1,j*16+1,30,14)}}));
 const MAT={white:{color:'#efeeea'},ceil:{color:'#f3f2ef'},wood:{color:'#d2b48c',map:grain,s:.6},mine:{color:'#c9a679',map:grain,s:.6},walnut:{color:'#a98764',map:grain,s:.8},conc:{color:'#dcdad4'},grey:{color:'#c3c5c4'},paper:{color:'#dedbd2'},dark:{color:'#5b6063'},black:{color:'#6d7a80',roughness:.3},red:{color:'#b8493a',roughness:.3},body:{color:'#e6e6e2',roughness:.25},brick:{color:'#cfa898',map:brickT,s:.42},tile:{color:'#8b9194'},
  street:{color:'#bdbdb9',roughness:1},field:{color:'#a3ad94',roughness:1},sand:{color:'#cbc4b5',roughness:1},hill:{color:'#aab39d',roughness:1},sea:{color:'#7fa9b8',roughness:.5},water:{color:'#a9c6cc',roughness:.15},ice:{color:'#c3d3da',roughness:.25},
- glass:{color:'#a9bcc0',opacity:.26,roughness:.03,metalness:.1},acryl:{color:'#bfd3da',opacity:.38,roughness:.05},lamp:{color:'#fffaf0',emissive:'#fff1d6',emissiveIntensity:.3},gold:{color:'#d2ab55',metalness:.5,roughness:.35},brass:{color:'#b8924c',metalness:.6,roughness:.35}};
+ glass:{color:'#a9bcc0',opacity:.26,roughness:.03,metalness:.1},acryl:{color:'#bfd3da',opacity:.38,roughness:.05},dome:{color:'#d7eaf0',opacity:.13,roughness:.08},lamp:{color:'#fffaf0',emissive:'#fff1d6',emissiveIntensity:.3},gold:{color:'#d2ab55',metalness:.5,roughness:.35},brass:{color:'#b8924c',metalness:.6,roughness:.35}};
 
 const soft=h=>{const c=new T.Color(h),q={};c.convertLinearToSRGB();c.getHSL(q);const k=c.setHSL(q.h,q.s*.8,.13+q.l*.8);return '#'+c.getHexString(T.LinearSRGBColorSpace)};
 
@@ -575,11 +585,50 @@ const BULB=[],glow=(x,y,z,I=1,d=6)=>{const l=new T.Object3D();l.position.set(x,y
 const mass=(w,n,d,x,z,c='white',fh=3)=>grp(Array.from({length:n},(_,i)=>[[-.3,0,.3].map(k=>[B(w*.2,1.5,.05,'black',x+w*k,i*fh+.75,z+d/2),B(w*.2+.12,.07,.12,'white',x+w*k,i*fh+.66,z+d/2)]),[-.25,.25].map(k=>[B(.05,1.5,d*.24,'black',x+w/2,i*fh+.75,z+d*k),B(.05,1.5,d*.24,'black',x-w/2,i*fh+.75,z+d*k)]),B(w,fh-.1,d,'white',x,i*fh,z),B(w-.12,.1,d-.12,'grey',x,i*fh+fh-.1,z)]),B(w*.4,1.1,d*.45,'white',x,n*fh,z));
 
 
-const ROOMS={gosi:[2.3,3,2.35,.55,.6,'grey'],base:[4.2,3.4,2.25,1.7,.42,'paper'],parents:[5,3.6,2.4,1.5,1.2,'mine'],rent:[4,3.4,2.4,1.3,1.2,'mine'],local:[6.4,4,2.6,3,1.9,'mine'],yard:[6.8,4,2.9,4.6,2.4,'wood'],metro:[6,4,2.5,2.8,1.8,'mine'],jeju:[6.4,4,2.8,5,2.3,'conc'],seoul:[5.6,3.8,2.5,2.6,1.7,'mine'],hanok:[6.6,3.8,2.6,3.6,2.1,'wood'],pent:[9,4.6,3.4,8,2.9,'conc'],mansion:[10.5,5,4,7,3.3,'conc'],jeonse:[5.6,3.8,2.5,2.6,1.7,'mine'],shoph:[5.6,3.8,2.6,2.4,1.5,'conc'],city:[6.4,4,2.7,2.2,1.5,'wood'],river:[6.4,4,2.7,5.7,2.45,'mine'],pangyo:[7.4,4.4,4.6,4.6,3.6,'conc'],gang:[5.6,3.8,2.4,2.6,1.4,'mine'],van:[6,2.2,2.3,2,.8,'mine'],cube:[2.3,3,2.35,.55,.6,'white']};
-const town=k=>{const L=['felt','sand'].includes(GROUND[k]),y=k==='pent'?-46:-.13,g=k==='base'?'street':GROUND[k]==='felt'?'field':GROUND[k]==='sand'?'sand':'street',sky=(x,n,z,w=9,h=0)=>at(mass(w,n,6,0,0),x,y+h,z);
+const ROOMS={gosi:[2.3,3,2.35,.55,.6,'grey'],base:[4.2,3.4,2.25,1.7,.42,'paper'],parents:[5,3.6,2.4,1.5,1.2,'mine'],rent:[4,3.4,2.4,1.3,1.2,'mine'],local:[6.4,4,2.6,3,1.9,'mine'],yard:[6.8,4,2.9,4.6,2.4,'wood'],metro:[6,4,2.5,2.8,1.8,'mine'],jeju:[6.4,4,2.8,5,2.3,'conc'],seoul:[5.6,3.8,2.5,2.6,1.7,'mine'],hanok:[6.6,3.8,2.6,3.6,2.1,'wood'],pent:[9,4.6,3.4,8,2.9,'conc'],mansion:[10.5,5,4,7,3.3,'conc'],jeonse:[5.6,3.8,2.5,2.6,1.7,'mine'],shoph:[5.6,3.8,2.6,2.4,1.5,'conc'],city:[6.4,4,2.7,2.2,1.5,'wood'],river:[6.4,4,2.7,5.7,2.45,'mine'],pangyo:[7.4,4.4,4.6,4.6,3.6,'conc'],gang:[5.6,3.8,2.4,2.6,1.4,'mine'],van:[6,2.2,2.3,2,.8,'mine'],deep:[6.4,4,2.7,5.6,2.3,'conc'],mind:[7.6,4.4,3.4,6.4,2.9,'conc'],mars:[6.4,4,2.7,5.4,2.2,'conc'],cube:[2.3,3,2.35,.55,.6,'white']};
+
+
+const RG=(n,f)=>Array.from({length:n},(_,i)=>f(i)),RED='#c4623f';
+
+const bow3=(x,z,r,ry,a0,a1,n,t,c)=>RG(n,i=>{const q=a0+(a1-a0)*i/n,w=a0+(a1-a0)*(i+1)/n;return limb([x,Math.sin(q)*ry,z+Math.cos(q)*r],[x,Math.sin(w)*ry,z+Math.cos(w)*r],t,t,c,6)});
+const fish=(x,y,z,s,c,l=1)=>at(grp(S(.5,c,0,0,0,[1,.55,.28]),E('ftail',[[0,0],[.42,.32],[.32,0],[.42,-.32]],.06,c,.4,0,0),S(.055,'#26323a',-.32,.06,.12),B(.09,.42,.3,'white',-.08,-.21,0)),x,y,z,l>0?0:Math.PI,s);
+const LAND={
+ mars:ev=>{const f=ev?1:0;return [ev===1?0:C(34,34,.2,raw(RED),0,-.75,-19,60),[[-19,-25,9,3.2],[-7,-31,12,4.4],[9,-29,9,3],[22,-34,14,5]].map(([x,z,r,h],i)=>S(1,raw(i%2?'#a94f33':'#b8593a'),x,-.8,z,[r,h,5])),[[-13,-19,3,2.6],[5.5,-20,4.2,3.4],[16,-21,3,2.4]].map(([x,z,r,h],i)=>[C(r*1.25,r*.82,h,raw(i%2?'#a94f33':'#b25638'),x,-.5,z,11),C(r*.84,r*.8,.25,raw('#cf7450'),x,h-.5,z,11)]),
+  [[8.7,-6.8,.9],[-8.9,7.2,.8],[9.2,6.9,.6]].map(([x,z,r])=>[C(r*1.45,r,.24,raw('#b8593a'),x,-.02,z,20),C(r*.86,r*.86,.03,raw('#8f422c'),x,.21,z,20)]),
+  RG(16,i=>S(.22+(i*7%5)*.13,raw(i%2?'#8f422c':'#a9543a'),(i*5.3%25)-12.5,-.02,-8.4-(i*3.1%6),[1.3,.75,1])),
+
+  at(grp(C(.95,.95,5.4,'white',0,1.1,0,22),C(.95,.06,2.2,'red',0,6.5,0,22),RG(4,i=>{const a=i*1.571+.6;return at(E('fin3',[[0,0],[1.15,-.9],[1.15,.3],[0,1.7]],.12,'red',0,0,0),Math.cos(a)*.85,1.2,-Math.sin(a)*.85,a)}),C(.75,.5,.7,'dark',0,.45,0,18),S(.36,'black',0,5.1,.72,[1,1,.5])),f?-1.7:-8.6,0,f?-13:-11,0,f?.8:1.15),
+  [[7.4,-12,2],[12.6,-14.5,1.5]].map(([x,z,r])=>[S(r,'#d7e6e8',x,0,z,[1,.8,1]),C(r*1.06,r*1.06,.25,'white',x,0,z,26),B(r*.55,r*.5,.2,'dark',x,.1,z+r*.94)]),
+  RG(3,i=>at(grp(rot(B(1.7,.06,1.1,'#3f5f86'),-.6,0,0),C(.04,.04,.7,'dark',0,-.65,0,6)),(f?4.4:2.6)+i*1.95,.75,-9.4)),
+
+  S(.62,'#5f97c4',f?2:4.6,f?5:9.6,-20),S(.3,'#7fa56b',f?1.85:4.45,f?5.15:9.75,-19.6,[1.2,.8,.7]),S(.2,'white',f?2.3:4.9,f?4.75:9.35,-19.55,[1.6,.5,.7])]},
+ deep:ev=>[ev===1?0:C(34,34,.2,raw('#d8c48e'),0,-.75,-19,60),ev===2?[RG(7,i=>fish(5.2+(i%4)*.95,1.25+(i/4|0)*.62+(i%2)*.25,-5.6-(i%2)*.4,.6,'#e58a3c')),RG(3,i=>fish(1.6+i*.8,2.1+(i%2)*.4,-5.7,.5,'#e8c14e',-1))]:0,RG(ev?6:9,i=>{const x=(ev===2?-4:-9.6)+i*(ev?3.9:2.5),z=-6.8-(i%3)*1.5,c=['#d9705a','#e0a04c','#c9688a'][i%3];return [RG(5,k=>limb([x,-.1,z],[x+(k-2)*.34,1.1+(k*3%4)*.42,z+(k%2)*.3],.11,.06,c,7)),RG(5,k=>S(.13,c,x+(k-2)*.34,1.12+(k*3%4)*.42,z+(k%2)*.3))]}),
+  RG(ev?7:12,i=>{const x=-10.6+i*(ev?3.4:1.95),z=-8.8-(i*3%4);return RG(4,k=>limb([x+Math.sin(k*1.3+i)*.22,k*.95-.1,z],[x+Math.sin((k+1)*1.3+i)*.22,k*.95+.9,z],.13-k*.02,.11-k*.02,i%2?'#4f8a62':'#6fa15f',6))}),
+  RG(8,i=>S(.5+(i%3)*.35,'#7d8f94',-11+i*3.2,-.1,-9.5-(i%2)*2,[1.4,.8,1])),
+
+  at(grp(S(1,'#4c6f8c',0,0,0,[3.6,1.35,1.2]),S(1,'#d5e0e0',-.35,-.42,.1,[2.9,1,1.12]),E('wtail',[[0,-.25],[2,.5],[2.9,1.7],[3.3,1.2],[3.1,.45],[3.7,-.1],[2.2,-.35]],.35,'#4c6f8c',2.3,.15,0,.08),E('wfin',[[0,0],[.9,-1.5],[1.5,-1.4],[1,0]],.14,'#41617c',-1.2,-.55,1.05),S(.1,'#1f2a30',-2.75,.08,.86)),ev===2?1.4:ev?-2.6:-5.2,ev===2?3:ev?4.1:8.4,-11.5,.12,1.05),
+  RG(9,i=>fish(ev?1.2+(i%5)*.75:3.2+(i%5)*1.15,(ev?2.3:6.2)+(i/5|0)*.85+(i%2)*.4,-7.6-(i%3)*.5,ev?.62:1,'#e58a3c')),ev?0:RG(6,i=>fish(-2.6+i*1.05,1.3+(i%3)*.5,-6.1,.55,i%2?'#e8c14e':'#e58a3c',-1)),RG(5,i=>fish(-7.8+i*1.05,(ev?1.7:2.3)+(i%2)*.55,-7.4,.75,'#e8c14e',-1))],
+
+ mind:ev=>[[[-13,ev?2.2:3.4,-13,2.6],[12.5,ev?3:5.6,-15,3.1],[2.5,ev?4.6:9.4,-24,2.7]].map(([x,y,z,r],i)=>[S(r,'#8fbf8a',x,y,z,[1,.28,.8]),C(.15,r*.92,r*1.25,'#b79ac9',x,y-r*1.25,z,9),i===1?[C(.55,.55,2.4,'white',x,y+.6,z,14),C(.8,.02,1.4,'#e07f9c',x,y+3,z,14)]:[RG(3,k=>S(.55,'#e79ab4',x-.9+k*.9,y+1.25+(k%2)*.4,z)),RG(3,k=>C(.07,.05,1,'#8a6a5a',x-.9+k*.9,y+.3,z,6))]]),
+  RG(26,i=>{const s=.28+(i*7%4)*.16,x=(i%2?1:-1)*(9.2+(i*5.7%4.4));return B(s,s,s,['#8fd6dd','#c7a9e4','#f2a9c0','#f6e0a0'][i%4],x,-1.4+(i*2.3%5.4),-7+(i*3.7%11))}),
+  S(1.7,'#f6d79a',ev?-5.5:-7.5,ev?6.2:12,-26),rot(M(geo('halo3',()=>new T.TorusGeometry(2.7,.13,8,44)),'#e79ab4',ev?-5.5:-7.5,ev?6.2:12,-26),1.25,.25,0)],
+
+ river:m9=>{const far=m9===1,y=far?-14:m9?-19:-30,k=far?2.1:1,z0=far?-96:m9?-38:-50,z1=far?-236:m9?-150:-190,mid=(z0+z1)/2,br=(x,c)=>grp(B(3.4*k,.7*k,z0-z1+16,'#d5d8d6',x,y+3.2*k,mid),RG(7,i=>B(2.2*k,3.6*k,1.6*k,'conc',x,y-.2,z0-6-i*(z0-z1-12)/6)),RG(6,i=>{const L=(z0-z1-12)/6,m=z0-6-(i+.5)*L;return RG(7,j=>{const p=t=>[x+1.9*k,y+3.7*k+Math.sin(t)*4.4*k,m+Math.cos(t)*L*.47];return limb(p(Math.PI*j/7),p(Math.PI*(j+1)/7),.3*k,.3*k,c,5)})}));
+  return [B(620,.3,z0-z1,raw('#6fa6b4'),0,y-.3,mid),B(620,.5,15*k,raw('#8fae69'),0,y-.3,z0+7*k),B(620,.2,4.5*k,raw('#8a8c90'),0,y+.25,z0+9*k),RG(24,i=>B(far?1.7:2.1,far?.6:.8,1,['white','#b8493a','#46566b','#d9a93f'][i%4],-88*k+i*7.7*k,y+.46,z0+(i%2?8:10)*k)),
+   RG(20,i=>S(1.7*k,i%2?'#7f9d5a':'#94a86c',-84*k+i*9.2*k,y+1.2*k,z0+3*k,[1.2,1,1])),RG(24,i=>B(7*k,.05,.5*k,'white',(i*37%150-75)*k,y+.02,z0-8-(i*23%(z0-z1-16)))),
+   br(far?-60:-31,'#b8493a'),br(far?74:48,'#5f8f8a'),
+   B(620,1.2,16*k,raw('#93ab70'),0,y-.3,z1-7*k),RG(46,i=>{const h=(7+(i*5.3%10))*k,x=(-110+i*4.9)*k;return [B(3.6*k,h,3.4*k,['#e4e0d5','#cfd8d9','#d9cbb4'][i%3],x,y+.9,z1-(12+(i%3)*6)*k),RG(3,j=>B(3*k,.5*k,.2*k,'black',x,y+.9+h*(.25+j*.25),z1-(10.2+(i%3)*6)*k))]}),
+   [[-70,38,15],[20,60,19],[100,44,14]].map(([x,r,h])=>S(1,raw('#8ba184'),x*k,y,z1-70*k,[r*k,h*k,12])),B(1.1*k,9*k,1.1*k,'white',20*k,y+17.5*k,z1-68*k),S(1.7*k,'white',20*k,y+26*k,z1-68*k)]}};
+const LANDS={deep:'#c9b98c',mind:'#cfc3e6',mars:RED};
+
+const under=(x0,x1,z0,z1,n)=>{const w=x1-x0,x=(x0+x1)/2,d=z1-z0,z=(z0+z1)/2;return [RG(n,i=>{const y=-.5-(i+1)*2.65;return [B(w-.5,2.3,d-.5,i%2?'#9fb6bd':'#b3c5c9',x,y+.3,z),B(w,.32,d,'white',x,y-.02,z),B(w*.3,.85,.4,'white',x-w*.28+(i%2)*w*.5,y+.32,z1-.1)]}),RG(6,i=>B(.16,n*2.65,.16,'white',x0+.6+i*(w-1.2)/5,-.5-n*2.65,z1-.2))]};
+const fence=(x0,x1,z0,z1,h,front)=>[B(x1-x0,h,.05,'glass',(x0+x1)/2,0,z0),B(x1-x0,.06,.08,'white',(x0+x1)/2,h,z0),[x0,x1].map(x=>[B(.05,h,z1-z0-.1,'glass',x,0,(z0+z1)/2),B(.08,.06,z1-z0-.1,'white',x,h,(z0+z1)/2)]),front?[B(x1-x0,front,.05,'glass',(x0+x1)/2,0,z1),B(x1-x0,.05,.08,'white',(x0+x1)/2,front,z1)]:0];
+
+const pad3=(x,z,w,d)=>grp(B(w,.03,d,'#7f8488',x,.01,z),[-1,1].map(s=>[B(w-.3,.02,.1,'#e8c14e',x,.045,z+s*(d/2-.15)),B(.1,.02,d-.4,'#e8c14e',x+s*(w/2-.15),.045,z)]));
+const town=(k,ev)=>{if(LANDS[k])return grp(B(900,.02,700,raw(LANDS[k]),0,k==='mind'?-60:-.5,-300),ev?LAND[k](1):0);if(k==='river')return grp(B(900,.05,700,raw('#a9b39c'),0,ev?-14.6:-30.9,-310),ev?LAND.river(1):0);const L=['felt','sand'].includes(GROUND[k]),y=k==='pent'?-46:-.13,g=k==='base'?'street':GROUND[k]==='felt'?'field':GROUND[k]==='sand'?'sand':'street',sky=(x,n,z,w=9,h=0)=>at(mass(w,n,6,0,0),x,y+h,z);
   if(k==='ice')return grp(B(900,.02,700,'ice',0,-.13,-310),[[-18,7],[3,9],[24,6]].map(([x,q])=>S(1,'ice',x,-1,-60,[9,q,6])));
   return grp(k==='base'?[B(900,.1,560,'street',0,1.42,-283.6),B(30,1.52,3.6,'paper',-17.24,0,-.7),B(30,1.52,3.6,'paper',17.24,0,-.7),B(900,.02,70,'street',0,-.13,25)]:B(900,.02,700,g,0,y,-310),
-   k==='pent'?[B(40,.12,7,'conc',0,-.121,-.7),[[-34,9,-40],[-16,10,-62],[6,8,-46],[24,10,-58],[42,9,-44],[-52,10,-60]].map(([x,n,z])=>sky(x,n,z,11))]:k==='mansion'?[pine(-9,-9,7),pine(-6.6,-13,8),pine(8.6,-10,7),B(9,.1,2.4,'conc',0,-.12,2.6)]:k==='jeju'?B(900,.05,460,'sea',0,-.12,-255):k==='river'?[B(900,.05,60,'sea',0,-.12,-46),B(300,.5,2,'conc',0,1.5,-40),Array.from({length:9},(_,i)=>[B(1,1.7,1.6,'conc',-48+i*12,-.1,-40),Array.from({length:8},(_,j)=>{const x=-42+i*12,q=t=>[x-5.4*Math.cos(t),2+3*Math.sin(t),-39];return limb(q(PI1*j/8),q(PI1*(j+1)/8),.16,.16,'#a8503e',5)})]),[[-46,5],[-33,3],[-21,6],[-8,4],[17,5],[30,3],[43,6]].map(([x,n])=>sky(x,n,-84,8)),S(1,'hill',5,-1,-100,[20,11,6]),B(.7,7,.7,'white',5,9,-98)]:L&&k!=='hanok'&&k!=='seoul'?[tree(-6,-9,5,1,3),tree(5.4,-12,6,1,2),[[-40,26,3.2],[18,46,4.4],[70,30,3.4]].map(([x,r,q])=>S(1,'hill',x,-1,-150,[r,q,8]))]:k==='hanok'?[tree(-5.6,-6,5,1,3),pine(5.4,-8,6),B(26,1.3,.4,'white',0,0,-12),B(26.6,.22,.8,'grey',0,1.3,-12)]:
+   k==='pent'?[B(40,.12,7,'conc',0,-.121,-.7),[[-34,9,-40],[-16,10,-62],[6,8,-46],[24,10,-58],[42,9,-44],[-52,10,-60]].map(([x,n,z])=>sky(x,n,z,11))]:k==='mansion'?[pine(-9,-9,7),pine(-6.6,-13,8),pine(8.6,-10,7),B(9,.1,2.4,'conc',0,-.12,2.6)]:k==='jeju'?B(900,.05,460,'sea',0,-.12,-255):L&&k!=='hanok'&&k!=='seoul'?[tree(-6,-9,5,1,3),tree(5.4,-12,6,1,2),[[-40,26,3.2],[18,46,4.4],[70,30,3.4]].map(([x,r,q])=>S(1,'hill',x,-1,-150,[r,q,8]))]:k==='hanok'?[tree(-5.6,-6,5,1,3),pine(5.4,-8,6),B(26,1.3,.4,'white',0,0,-12),B(26.6,.22,.8,'grey',0,1.3,-12)]:
    [[-15,3,-20],[-4,2,-26],[7.5,3,-24],[19,3,-20]].map(([x,n,z],i)=>sky(x,n+(k==='seoul'?1:0),z,9)))};
 
 const TWO=['seoul','metro','local','rent','jeonse','shoph','city','river','gang'];
@@ -596,6 +645,7 @@ const nook=k=>{const w=ROOMS[k][0];return grp(...{gosi:[at(F.desk(),.62,0,-1.45,
  seoul:[at(F.table(1.4,.8),1.45,0,-1.2),[1.1,1.8].map(x=>at(F.chair(),x,0,-.6,PI1)),[1.75,2.4].map((x,i)=>grp(B(.6,1.8,.6,i?'#c9c4b8':'grey',x,0,-2.3),B(.03,.7,.04,'dark',x-.2,.8,-1.98)))],
  shoph:[],city:[],pangyo:[],river:[at(F.chair('#a9865c'),2.35,0,-1.1,-.9,1.25),C(.28,.28,.04,'walnut',1.65,.45,-1.2),C(.03,.03,.45,'dark',1.65,0,-1.2,8)],
  gang:[B(.72,1.6,.62,'#d8d2b4',2.3,0,-2.2),B(.03,.5,.04,'dark',2.02,.8,-1.87),at(F.table(1.1,.7),1.35,0,-1.2),C(.2,.26,.34,'#5e7f92',1.9,0,-.1,18),C(.24,.24,.02,raw('#b5642f'),1.9,.32,-.1,18)],
+ deep:[],mind:[],mars:[],
  pent:[at(piano(),2.9,0,-1.3,-.35)],mansion:[]}[k]||[at(F.table(Math.min(2.2,w*.27),.8),w*.24,0,-1.7),...[-.35,.35].map(x=>at(F.chair(),w*.24+x,0,-1.15,Math.PI))])};
 const PI1=Math.PI,tv=(w=1.5)=>grp(B(w*1.15,.35,.36,'walnut'),B(w,w*.56,.05,'black',0,.45,0)),
 
@@ -604,6 +654,9 @@ const PI1=Math.PI,tv=(w=1.5)=>grp(B(w*1.15,.35,.36,'walnut'),B(w,w*.56,.05,'blac
  piano=()=>grp(at(grp(E('piano',[[-.75,-.7],[.75,-.7],[.75,.1],[.35,.35],[.15,.95],[-.35,1.15],[-.75,.9]],.28,'#3c3f42').rotateX(-PI1/2)),0,.82,0),[[-.6,.55],[.6,.55],[-.3,-.8]].map(([x,z])=>C(.05,.04,.7,'dark',x,0,z,8)),B(1.3,.05,.2,'white',0,.72,.78),B(.8,.42,.32,'dark',0,0,1.3)),
 
  INSIDE={
+ deep:()=>[at(F.sofa('#e0a04c'),-1.85,0,-1.6,0,1.2),B(2.4,.02,1.6,'#5f8fa0',-1.6,.005,-.7),at(F.lamp(),-2.95,0,-2),C(.09,.09,2.5,'brass',2.95,0,-2.3,12),C(.09,.09,2.5,'brass',2.7,0,-2.3,12),at(M(geo('valve',()=>new T.TorusGeometry(.26,.045,8,26)),'red'),2.83,1.35,-2.12),at(F.desk(),1.7,0,-2.1),B(.9,.06,.3,'white',1.4,2.45,-1.4),limb([-.2,.0,-2.5],[-.2,1.3,-2.5],.03,.03,'dark',6),limb([-.45,1.2,-2.55],[.35,1.5,-2.2],.09,.12,'brass',12)],
+ mind:()=>[at(F.sofa('#f4ead8'),-2.1,0,-1.8,0,1.55),B(3.4,.02,2.2,'#e7b9cb',-1.9,.005,-.7),at(piano(),2.35,0,-1.4,-.35),[-3.4,3.4].map(x=>C(.17,.2,3.4,'white',x,0,-2.7,16)),C(.02,.02,.6,'gold',0,2.8,-.7,6),C(.8,.8,.05,'gold',0,2.75,-.7,28),RG(10,i=>S(.08,'lamp',Math.cos(i*.628)*.8,2.88,-.7+Math.sin(i*.628)*.8,[1,1.4,1])),glow(0,2.4,-.3,.9,6),RG(5,i=>B(.36,.2,.24,'gold',.35+(i%3)*.4-(i>2?-.2:0),(i/3|0)*.21,-2.5))],
+ mars:()=>[at(F.bed('#c98a3a',1.2),-2.35,0,-1.6),at(F.desk(),-.75,0,-2.3),[0,1,2].map(r=>[B(1.9,.06,.5,'white',2,.45+r*.72,-2.4),RG(6,i=>S(.15,i%2?'#6f9a4f':'#8fb35f',1.25+i*.3,.62+r*.72,-2.4,[1,1.1,1])),B(1.7,.03,.1,'lamp',2,1.02+r*.72,-2.3)]),[1.03,2.97].map(x=>B(.06,2.2,.5,'grey',x,0,-2.4)),at(grp(S(.3,'white',0,1.55,0),S(.22,'gold',0,1.56,.13,[1,.85,.8]),B(.6,.7,.36,'white',0,.65,0),[-.17,.17].map(x=>B(.2,.6,.24,'white',x,.05,0)),[-.42,.42].map(x=>B(.18,.62,.2,'white',x,.7,0)),B(.24,.16,.06,'red',.1,1.05,.19)),.55,0,-2.2)],
  yard:()=>[B(1.1,.5,.8,'brick',-2.7,0,-2.3),B(.7,.75,.5,'#3f4346',-2.7,.5,-2.3),B(.42,.36,.04,'#d98a4a',-2.7,.68,-2.04),C(.09,.09,1.65,'#3f4346',-2.7,1.25,-2.4,12),Array.from({length:9},(_,i)=>rot(C(.09,.09,.5,i%2?'wood':'walnut',-1.8+(i%3)*.19,(i/3|0)*.17-.16,-2.45,10),PI1/2,0,0)),at(F.sofa('#a98764'),-1.1,0,-1.5,.25,.95)],
  jeju:()=>[B(2.2,.34,1.3,'wood',-1.7,0,-1.6),B(2.1,.1,1.2,'white',-1.7,.34,-1.6),B(.5,.14,.9,'#7fa0a8',-2.4,.44,-1.6),rot(E('surf',[[-.26,0],[.26,0],[.3,.9],[.2,1.7],[0,2.1],[-.2,1.7],[-.3,.9]],.06,'#c98a3a'),-.12,0,.06).translateX(2.95).translateY(.02).translateZ(-2.4),[0,1].map(i=>grp(B(.55,.3,.4,'#bd9566',2.3-i*.62,0,-.2),Array.from({length:6},(_,k)=>S(.085,'#d98a3a',2.12-i*.62+(k%3)*.18,.33,-.3+(k/3|0)*.18))))],
  metro:()=>[at(F.sofa('#8c8f8a'),-1.75,0,-1,PI1/2.6,1.15),at(tv(1.9),-1.3,0,-2.6),at(F.plant(),-.1,0,-2.4,0,1.2)],
@@ -637,7 +690,7 @@ function roomOf(k,ax){if(k==='van')return van();let [w,d,h,ww,wh,fl]=ROOMS[k];if
   else if(UP[k])f.push(shell,UP[k](u));
   else if(TWO.includes(k))f.push(W(w+.3,2.4,.1,'white',0,h+.14,z-d+.1),W(.14,2.4,d,'white',-w/2-.07,h+.14,z-d/2),W(.14,2.4,d,'white',w/2+.07,h+.14,z-d/2),W(w+.28,.14,d,'white',0,h+2.54,z-d/2),at(F.shelf(1.2),-w*.3,h+.14,-2.1),at(F.table(1.4,.8),w*.12,h+.14,-1.3),at(F.chair(),w*.12-.35,h+.14,-.7,Math.PI),at(F.lamp(),w*.4,h+.14,-2));
   return grp(f)}
-const GROUND={parents:'conc',rent:'grey',jeonse:'conc',shoph:'conc',city:'felt',river:'felt',pangyo:'felt',gang:'conc',local:'felt',metro:'conc',seoul:'felt',yard:'felt',jeju:'sand',hanok:'sand',van:'felt',pent:'conc',gosi:'grey',base:'conc',mansion:'felt',cube:'white',ice:'ice'};
+const GROUND={parents:'conc',rent:'grey',jeonse:'conc',shoph:'conc',city:'felt',river:'felt',pangyo:'felt',gang:'conc',local:'felt',metro:'conc',seoul:'felt',yard:'felt',jeju:'sand',hanok:'sand',van:'felt',pent:'conc',gosi:'grey',base:'conc',mansion:'felt',cube:'white',ice:'ice',deep:'sand',mind:'white',mars:'sand'};
 const NAME3={cube:'배급 주택'};
 
 const PET=Object.fromEntries(['cat','dog','turtle','horse'].map(k=>[k,()=>cut(k)]));
@@ -709,7 +762,7 @@ function castCut(n,a){const me=a.me|0,Y=a.y??30,K=a.ages||[],b=n.replace(/\d+$/,
 const WID=n=>/^(kid|boy|cat|dog|turtle|both)/.test(n)?.8:/^horse/.test(n)?2:/^(bench|dance)/.test(n)?1.3:.92;
 function stage(a){const q=a.show,home=q.set==='home',W={},k=a.home,s=home?null:SETS[q.set]||SETS.street,w=home?ROOMS[k][0]:s.w||4.4,top=home?ROOMS[k][2]+(TWO.includes(k)?2.7:.3):s.h||3;
   now={fit:home?FIT[k]:w+1,top,car:0,old:0,kids:0,pet:'none',base:k==='base'};
-  if(home){W.ground=[k,()=>town(k)];W.slab=[['h',k],()=>plot(k,1)];W.home=[k,()=>roomOf(k)];if(w>3)W.nook=[k,()=>nook(k)]}
+  if(home){W.ground=[LANDS[k]||k==='river'?k+'1':k,()=>town(k,1)];W.slab=[['h',k],()=>plot(k,1)];W.home=[k,()=>roomOf(k)];if(w>3)W.nook=[k,()=>nook(k)]}
   else{W.ground=['x',()=>grp()];W.slab=[['s',q.set],()=>s.g?s.g():base(w+1.6,s.d||4.6,s.f)];W.set=[q.set,()=>s.b(a)]}
   const van=home&&k==='van',[ox,oz,oy]=home?[0,van?1.55:.62,0]:s.o||[0,.9,0],L=q.cast,sum=L.reduce((x,n)=>x+WID(n),0),fit=Math.min(1,(w+(home?0:.9))/Math.max(.1,sum));let x=ox-sum*fit/2;
   L.forEach((n,i)=>{const d=WID(n)*fit;W[n]=[[n,a.me,AGE(a.y??30),i,L.length,q.set,a.mate,k,n[0]==='k'?(a.ages||[]).map(AGE):0,0],()=>at(castCut(n,a),0,0,0)];W[n].pos=[x+d/2,oy,oz+(i%2?-.12:.1)+(fit<.8?(i%3)*.25:0)];x+=d});
@@ -724,6 +777,9 @@ function stage(a){const q=a.show,home=q.set==='home',W={},k=a.home,s=home?null:S
 const raw=c=>{if(!T||!/^#/.test(c))return c;const k='r'+c;if(!MAT[k]){const q=new T.Color(c).convertLinearToSRGB();MAT[k]={color:'#'+q.multiplyScalar(.8).getHexString(T.LinearSRGBColorSpace),roughness:1}}return k};
 const base=(w,d,c='#9db077',z=0)=>grp(B(w,.26,d,raw(c),0,-.27,z),B(w+.02,.12,d+.02,'r#b57f45',0,-.4,z));raw('#b57f45');
 const plot=(k,ev)=>{const w=ROOMS[k][0],g=GROUND[k],c={felt:'#94ad69',sand:'#dfc48d',conc:'#a9b582',grey:'#bdb6a4',white:'#e6e4de',ice:'ice'}[g]||'#9db077',W=ev?w+1.4:({gang:21,river:17.6,city:13.6,pangyo:14.6,hanok:14.6}[k]||w+5.4),D=ev?5.6:9.4,z=ev?-.6:.9;
+  if(k==='river')return ev?grp(base(W,D,'#a9835f',z),under(-W/2,W/2,z-D/2,z+D/2,3)):grp(B(15,.26,9.4,'white',0,-.4,.9),B(14.8,.13,9.2,'wood',0,-.14,.9),under(-7.5,7.5,-3.8,5.6,11),fence(-7.4,7.4,-3.7,5.5,.95,.4));
+  if(k==='mind')return ev?grp(B(W,.26,D,raw('#d9d0ea'),0,-.27,z),B(W+.02,.1,D+.02,'#7fd0da',0,-.4,z)):grp(B(17.4,.3,9.6,raw('#d9d0ea'),0,-.32,.8),B(17.5,.1,9.7,'#7fd0da',0,-.45,.8),RG(18,i=>B(.05,.02,9.5,'#7fd0da',-8.5+i,-.015,.8)),RG(10,i=>B(17.3,.02,.05,'#7fd0da',0,-.012,-3.7+i)),RG(15,i=>{const s=.4+(i*5%3)*.2;return B(s,s,s,['#d9d0ea','#7fd0da','#f2a9c0'][i%3],-8.3+i*1.19,-.75-(i*7%5)*.42,5-(i%4)*.35)}));
+  if(LANDS[k])return ev?base(W+1.4,D,k==='mars'?RED:'#dfc994',z):grp(base(21,19,k==='deep'?'#dfc994':RED,-.6),k==='mars'?C(8.5,8.5,.03,raw('#d29a76'),0,-.01,1.2,56):B(17,.03,12,raw('#efe2bd'),0,-.01,1.6));
   if(k==='base')return grp(base(W,D,c,z),[-1,1].map(s=>B((W-w)/2-.2,1.5,3.6,'#b98f63',s*(w/2+.15+(W-w)/4),-.02,-.7)),[-1,1].map(s=>B((W-w)/2-.2,.1,3.6,'#9db077',s*(w/2+.15+(W-w)/4),1.46,-.7)));
   if(k==='pent'&&!ev)return grp(B(W-2.6,.26,D,'conc',0,-.27,z),B(W-2.5,.5,.06,'glass',0,0,z+D/2-.05),Array.from({length:7},(_,i)=>[B(W-2.9,.82,D-.3,'black',0,-1.2-i*1.1,z),B(W-2.6,.2,D,'white',0,-1.4-i*1.1,z)]));
   if(k==='pent')return grp(base(W,D,c,z),Array.from({length:3},(_,i)=>[B(w+.2,1.1,4.4,'white',0,-1.55-i*1.25,-1.2),B(w-.4,.7,4.44,'dark',0,-1.35-i*1.25,-1.2),B(w+.5,.12,4.8,'white',0,-.55-i*1.25,-1.2)]));
@@ -732,7 +788,7 @@ function want(a,end){if(a.show)return stage(a);const on=k=>!a.on||a.on[k],two=is
   const land=end==='cryo'?'ice':has?home:'yard',w=has?ROOMS[home][0]:5.6,q=w/2,tight=has&&w<3,y0=a.axo||has&&home==='pent'?0:-.12,top=!has?2.2:home==='van'?3.3:tight?5.1:ROOMS[home][2]+(TWO.includes(home)?2.7:home==='hanok'?1.6:.2);
   W.ground=[land,()=>town(land)];if(a.axo)W.slab=[[land,has],()=>has?plot(land):base(9.5,9.4,'#9db077',.9)];const ax=!!a.axo;if(has)W.home=[[home,ax],()=>roomOf(home,ax)];
 
-  const at0=a.at||'',PK=typeof PICKS==='undefined'||!ax?null:PICKS,plus=(L,id)=>{for(const n in L||{})W[n]=[[id,n],()=>at(grp(L[n](q,a)),0,0,0)]};
+  const at0=a.at||'',PK=typeof PICKS==='undefined'||!ax?null:PICKS,plus=(L,id)=>{for(const n in L||{})W[n]=[L[n].length>1?[id,n,a.me|0,AGE(a.y??30),!!a.snap,!!a.huddle,a.at!=='home']:[id,n],()=>at(grp(L[n](q,a)),0,0,0)]};
   if(PK&&has){plus(PK.home[home]?.on,home);if(at0==='home')plus(PK.home[home]?.now,home)}
   const side=tight?3.8:Math.max(q,2.6),len={bike:1.8,used:3.2,sedan:4.6,sport:4.6,driver:5.6,yacht:5.4,jet:4.6,bus:at0==='car'?5.2:0}[a.car]||0;
   now={fit:has?FIT[home]:5.2,top,car:(a.car!=='bus'||at0==='car')&&!ai&&on('car')&&len?[side+.25,side+.25+len]:0,old:!ai&&on('old')?-side-2.5:0,kids:0,pet:a.pet,base:home==='base'};
@@ -760,6 +816,7 @@ function want(a,end){if(a.show)return stage(a);const on=k=>!a.on||a.on[k],two=is
   if(a.kids&&!end&&on('edu'))W.edu=[[a.edu,y0],()=>at(grp(EDU(a.edu)),3.4,y0,1.8)];
   const P=a.pet;if(P!=='none'&&on('pet'))W.pet=[P,()=>P==='cats'?grp([0,1,2,3,4].map(i=>at(cut('cat',[.62,.5,.7,.55,.6][i],i%2),-2.5+i*.62,y0,2.2+(i%2)*.25))):P==='both'?at(cut('both'),-1.2,y0,2.2):at(PET[P](),P==='horse'?-2.3:-1.15,y0,P==='horse'?1.6:2.2)];
   const lot=at0==='car'&&a.car==='sedan';if(now.car)W.car=[[a.car,home,has,ax,lot],()=>at(CAR[a.car](),ax?Math.max(.6,q-1.2):side+.25+len/2,y0+(a.car==='jet'?.78:0),lot?3.2:ax?4.3:2.4,lot?-Math.PI/2:0,a.car==='yacht'?.8:a.car==='jet'?.62:1)];
+  if(now.car&&ax&&home==='river'&&!a.snap){const x=Math.max(.6,q-1.2);W.pad=[[a.car,lot],()=>lot?pad3(x,3.2,10.6,4.6):pad3(x+.2,4.3,5.6,2.3)]}
 
   if(PK&&at0&&on(at0)&&at0!=='home')plus(PK[at0]?.[a[at0]]?.now,at0+a[at0]);
   const jx={base:1.1,parents:1.35,rent:1.05,hanok:1.7,van:2.2}[home]||w*.24,job=!ai&&!end&&on('job')&&(a.on||a.job!=='work');
@@ -769,15 +826,20 @@ function want(a,end){if(a.show)return stage(a);const on=k=>!a.on||a.on[k],two=is
   if(!ai&&on('ex'))for(const e of a.ex)W['x'+e]=[[e,home,has],()=>EXP[e](q,y0,top)];
   if(end)W.end=[end,()=>at(grp(END[end]()),0,y0,0)];if(a.snap)lineup(a,W,me,Y,G);if(a.huddle)huddle(a,W,me,Y,G,y0);return W}
 
-function lineup(a,W,me,Y,G){const Z=a.home==='mansion'?10:8,fr=a.mate==='friends',M=[0],two=isP(a)||a.mate==='cyborg'||a.mate==='ai',n=G.length,big=G.map((y,i)=>[y,i]).filter(q=>q[0]>=9),wee=G.map((y,i)=>[y,i]).filter(q=>q[0]<9),line=[...(fr?['f1','me','f2']:two?['me','mate']:['me']),...big.map(q=>q[1])],d=.74,X=i=>(line.indexOf(i)-(line.length-1)/2)*d,wx=k=>(k-(wee.length-1)/2)*.62;
+function lineup(a,W,me,Y,G){const far=a.home,Z=far==='mansion'?10:far==='deep'||far==='mars'?6:8,fr=a.mate==='friends',M=[0],two=isP(a)||a.mate==='cyborg'||a.mate==='ai',n=G.length,big=G.map((y,i)=>[y,i]).filter(q=>q[0]>=9),wee=G.map((y,i)=>[y,i]).filter(q=>q[0]<9),line=[...(fr?['f1','me','f2']:two?['me','mate']:['me']),...big.map(q=>q[1])],d=.74,X=i=>(line.indexOf(i)-(line.length-1)/2)*d,wx=k=>(k-(wee.length-1)/2)*.62;
   for(const k of ['wed','edu','job','nook','old'])delete W[k];for(const k in W)if(/^x/.test(k))delete W[k];
-  W.front=[['snap',a.home],()=>B(30,.02,14,raw({jeju:'#dfc48d',hanok:'#dfc48d'}[a.home]||'#9db077'),0,-.03,Z+1)];
+  if(far==='river'){W.slab=[['snap','river'],()=>grp(B(11.3,.3,5.4,'white',-1.95,-.32,-.9),under(-7.6,3.7,-3.6,1.7,8))];W.front=[['snap','river'],()=>grp(B(18,.26,7.9,'white',8.1,-.4,8.75),B(17.8,.13,7.7,'wood',8.1,-.14,8.75),fence(-.8,17,4.9,12.6,.8),[3.6,5.2].map(x=>[B(1.3,.4,.45,'#a9835f',x,0,5.3),RG(3,j=>S(.24,j%2?'#7f9d5a':'#9db56f',x-.4+j*.4,.52,5.3))]),under(-.9,17.1,4.8,12.7,3))]}
+  else if(far==='deep')W.front=[['snap',far],()=>B(30,.02,19,raw('#efe2bd'),3,.03,5)];
+  else if(far==='mars')delete W.front;
+  else W.front=[['snap',a.home],()=>B(30,.02,14,raw({jeju:'#dfc48d',hanok:'#dfc48d',mind:'#d9d0ea'}[a.home]||'#9db077'),0,-.03,Z+1)];
   W.me=[[me,'snap',AGE(Y),X('me'),Z],()=>at(self(me,Y),X('me'),0,Z)];
   if(fr)W.mate=[['f','snap',me,AGE(Y)],()=>grp(at(who(me+1,Y),X('f1'),0,Z),at(who(me+2,Y),X('f2'),0,Z))];
   else if(two)W.mate=[[a.mate,'snap',me,AGE(Y),X('mate')],()=>at(a.mate==='ai'?cut('robot'):a.mate==='landlord'?landlord(me):who(me+1,a.mate==='cyborg'?30:Y),X('mate'),0,Z)];
   if(n)W.kids=[['snap',me,G.map(AGE),line.length],()=>grp(G.map((y,i)=>{const k=wee.findIndex(q=>q[1]===i);return at(who(me+[2,3,1,0,2][i],y,i%2),k<0?X(i):wx(k),0,k<0?Z:Z+.75)}))];
   const e=line.length*d/2,P=a.pet;if(W.pet)W.pet=[['snap',P,e],()=>P==='cats'?grp([0,1,2,3,4].map(i=>at(cut('cat',[.62,.5,.7,.55,.6][i],i%2),[-e-.3,-e-.75,e+.25,e+.7,-.35][i],0,Z+.7+(i%2)*.2))):P==='both'?at(cut('both'),-e-.45,0,Z+.5):at(PET[P](),P==='horse'?-e-.75:-e-.4,0,P==='horse'?Z-.7:Z+.6)];
-  if(a.car!=='bus'&&W.car){const L={bike:1.8,used:3.2,sedan:4.6,sport:4.6,driver:5.6,yacht:5.4,jet:4.6}[a.car],s=a.car==='yacht'?.5:a.car==='jet'?.6:.86;W.car=[['snap',a.car,e],()=>at(CAR[a.car](),e+.15+L*s*.3,a.car==='jet'?.5:0,Z-1.9,-.12,s)]}}
+  if(a.car!=='bus'&&W.car){const L={bike:1.8,used:3.2,sedan:4.6,sport:4.6,driver:5.6,yacht:5.4,jet:4.6}[a.car],s=a.car==='yacht'?.5:a.car==='jet'?.6:.86;W.car=[['snap',a.car,e],()=>at(CAR[a.car](),e+.15+L*s*.3,a.car==='jet'?.5:0,Z-1.9,-.12,s)]}
+
+  const X0={river:9.6,mind:1,deep:5.6}[far]||0;if(X0)for(const k of ['me','mate','kids','pet','car'])if(W[k]){const [s,f]=W[k];W[k]=[[s,far],()=>grp(at(grp(f(s)),X0,0,0))]}}
 
 function huddle(a,W,me,Y,G,y0){const fr=a.mate==='friends',big=G.map((y,i)=>[y,i]).filter(q=>q[0]>=9),wee=G.map((y,i)=>[y,i]).filter(q=>q[0]<9),line=[...(fr?['f1','me','f2']:W.mate?['me','mate']:['me']),...big.map(q=>q[1])],X=i=>(line.indexOf(i)-(line.length-1)/2)*.7,wx=k=>(k-(wee.length-1)/2)*.6,Z=1.7,F=2.4,tag='h'+line.length+','+wee.length,half=Math.max(line.length*.7,wee.length*.6)/2;
   W.me=[[me,AGE(Y),tag],()=>at(self(me,Y),X('me'),y0,Z)];
@@ -785,7 +847,7 @@ function huddle(a,W,me,Y,G,y0){const fr=a.mate==='friends',big=G.map((y,i)=>[y,i
   if(W.kids)W.kids=[[me,G.map(AGE),tag],()=>grp(G.map((y,i)=>{const k=wee.findIndex(q=>q[1]===i);return at(who(me+[2,3,1,0,2][i],y,i%2),k<0?X(i):wx(k),y0,k<0?Z:F)}))];
   const P=a.pet;if(W.pet)W.pet=[[P,tag],()=>P==='cats'?grp([0,1,2,3,4].map(i=>at(cut('cat',[.62,.5,.7,.55,.6][i],i%2),[-1,1,-1,1,-1][i]*(half+.3+(i>>1)*.4),y0,F+(i%2)*.2))):P==='both'?at(cut('both'),-half-.45,y0,F):at(PET[P](),P==='horse'?-half-1:-half-.4,y0,P==='horse'?Z-.4:F)]}
 
-const groupOf=k=>/^(slab|nook|o\d)$/.test(k)?'home':k==='edu'?'kids':k;
+const groupOf=k=>/^(slab|nook|o\d)$/.test(k)?'home':k==='edu'?'kids':k==='pad'?'car':/^v\d$/.test(k)?'view':k;
 const END={
  ai:()=>grp([[-2.1,1.9,.6],[2.1,1.9,-.6],[3.3,1.6,-.5]].map(([x,z,r])=>at(cut('robot',2),x,0,z)),Array.from({length:14},(_,i)=>B(.6,.42,.45,'#bd9566',1.3+(i%4)*.66,(i/4|0)*.43,2.7)),Array.from({length:14},(_,i)=>B(.08,.425,.455,'#4f7a74',1.3+(i%4)*.66,(i/4|0)*.43,2.7)),[[-2.4,5.7],[.6,6.1],[2.6,5.5]].map(([x,y])=>grp(B(.5,.12,.3,'dark',x,y,.9),B(.3,.24,.26,'#bd9566',x,y-.26,.9),[-1,1].map(s=>C(.2,.2,.02,'grey',x+s*.35,y+.12,.9))))),
  lotto:()=>grp(Array.from({length:9},(_,i)=>Array.from({length:9-i},(_,j)=>B(.38,.16,.7,'gold',2.3+(j-(9-i)/2)*.4,i*.165,2.2))),Array.from({length:60},(_,i)=>{const m=C(.13,.13,.025,'gold',-4+(i*1.93%8),.01+(i%3)*.02,1.4+(i*.77%1.9));m.rotation.z=(i%5-2)*.05;return m})),
@@ -822,7 +884,7 @@ let S1=null,S2=null,EA=1;function present(e=1){const {width:w,height:h}=P1;if(!S
 let SW=5,lag=0,hot9=0;const cap9=[];let CAP=0;/* 아이폰 절전 모드는 초당 30장으로 묶는다. 겹치는 수를 줄여도 빨라지지 않으면 되돌리고 그대로 둔다 */const rate=dt=>{if(CAP)return;hot9=dt>21?hot9+1:Math.max(0,hot9-.34);if(hot9>8&&SW>2){SW=SW>3?3:2;hot9=0;cap9.length=0}if(SW<3){cap9.push(dt);if(cap9.length>24){const q=cap9.slice().sort((a,b)=>a-b)[12];if(q>30&&q<36){CAP=1;SW=5}cap9.length=0}}};// 멈춘 뒤에는 다섯 장(해 둘, 하늘빛 셋)이 한 묶음이다. 묶음 가운데에서 보여 주면 밝기가 오르내린다
 let N0=0;function draw(first){if(first){n=0;N0=slow?2:SW;for(let i=0;i<N0;i++)sample(i,N0<3?.5:N0<5?1/3:.4)}else{for(let i=0;i<(slow?1:2)&&n<MAX;i++){sample(5+n-N0,.4);if((n-N0)%5===0)present(EA)}return}present(EA)}
 
-const FIT={gosi:6.7,base:6,parents:5.8,rent:7,local:6.8,yard:7.2,metro:6.6,jeju:6.8,seoul:6.6,jeonse:6.6,shoph:6.6,city:7,river:7,pangyo:7.8,gang:6.6,hanok:7.4,pent:7.6,mansion:8.6,van:7.4,cube:6.7};
+const FIT={gosi:6.7,base:6,parents:5.8,rent:7,local:6.8,yard:7.2,metro:6.6,jeju:6.8,seoul:6.6,jeonse:6.6,shoph:6.6,city:7,river:7,pangyo:7.8,gang:6.6,hanok:7.4,pent:7.6,mansion:8.6,van:7.4,cube:6.7,deep:7,mind:8,mars:7};
 let zone='home',heard=null;
 
 function span(k){const {fit,top,car,old,kids,pet}=now,f=fit/2,c=car||[f-1,f],o=old||-f,wide=Math.max(f,kids>2?3.5:kids||pet==='horse'||pet==='cats'?3.15:0),px=pet==='horse'?-2.3:-1.15;
@@ -862,7 +924,7 @@ function spots(){const o={};if(!view)return o;cam.updateMatrixWorld();proj(0,0);
   const heads=[];for(const k in parts)for(const c of parts[k].g.userData.cuts||[]){v.copy(c.position);v.y+=c.scale.y*.9+c.parent.position.y;v.project(cam);heads.push([(v.x+1)/2,(1-v.y)/2])}return {o,heads}}
 
 function people(){const L=[];if(!view)return L;cam.updateMatrixWorld();proj(0,0);const v=V(),c9=Math.cos(view.Y),s9=Math.sin(view.Y);for(const k in parts){const p=parts[k];if(!p.g.visible||!p.g.userData.cuts)continue;p.g.matrixAutoUpdate&&p.g.updateMatrix();
-  for(const c of p.g.userData.cuts){if(!c.visible)continue;const w=c.scale.x,h=c.scale.y,pet=w>h*.62&&!/^kid/.test(k),kid=/^kid/.test(k)&&h<.95,hx=(c.userData.hx||0)*w,hh=pet?h*.42:kid?h*.42:h*.155,hw=pet?Math.min(w*.4,h*.5)/2:kid?w*.3:h*.058;
+  for(const c of p.g.userData.cuts){if(!c.visible||ABS(c.rotation.z)>.5/* 누운 사람 */)continue;const w=c.scale.x,h=c.scale.y,pet=w>h*.62&&!/^kid/.test(k),kid=/^kid/.test(k)&&h<.95,hx=(c.userData.hx||0)*w,hh=pet?h*.42:kid?h*.42:h*.155,hw=pet?Math.min(w*.4,h*.5)/2:kid?w*.3:h*.058;
     const box=(x0,x1,y0,y1)=>{const r=[9,9,-9,-9];for(let i=0;i<4;i++){const x=i&1?x1:x0,y=i&2?y1:y0;v.copy(c.position);v.x+=x*c9;v.z-=x*s9;v.y+=y;v.applyMatrix4(p.g.matrix).project(cam);const X=(v.x+1)/2,Y=(1-v.y)/2;r[0]=Math.min(r[0],X);r[1]=Math.min(r[1],Y);r[2]=Math.max(r[2],X);r[3]=Math.max(r[3],Y)}return r};
     const f=box(hx-hw,hx+hw,h-hh,h),b=box(-w*.36,w*.36,0,h);if(b[2]>0&&b[0]<1&&b[3]>0&&b[1]<1)L.push({n:k,f,b})}}return L}
 
@@ -904,7 +966,7 @@ function tint(v,run){want1=v;if(!run||still||!v)ink=v;wipe(0)}
 function wipe(dt){if(ink!==want1)ink=Math.min(1,ink+dt/1800);const r=ink>=1?1e6:ink<=0?-1:ink*ink*(3-2*ink)*W0;if(r!==RV.value){RV.value=r;lights();busy=1}
   for(const g in INKS){const w=PINK[g]||0,v=INKS[g].value;if(v===w)continue;INKS[g].value=still||Math.abs(w-v)<.01?w:v+Math.sign(w-v)*Math.min(Math.abs(w-v),(w>v?dt/420:dt/700));busy=1}}
 
-function dye(k,done,white){for(const g of ['home','job','mate','wed','kids','pet','car','old','me'])PINK[g]=g===k&&done[g]?1:done[g]?LEFT:0;for(const p in parts)if(/^p\d/.test(p))PINK[p]=k&&!white?1:0;busy=1}
+function dye(k,done,white){for(const g of ['home','job','mate','wed','kids','pet','car','old','me'])PINK[g]=g===k&&done[g]?1:done[g]?LEFT:0;PINK.view=done.home?k==='home'?1:.8:0;/* 집 밖의 한강, 바다, 화성은 다음 질문에서도 알아보게 */for(const p in parts)if(/^p\d/.test(p))PINK[p]=k&&!white?1:0;busy=1}
 const act=k=>{if(k)play('me',k);else calmDown()};
 let was=false;function loop(ms){requestAnimationFrame(loop);if(!seen||document.hidden||!W0)return;const dt=ms-last;last=ms;wipe(Math.min(dt,250));drift(Math.min(dt,100));const t=ms/1000;falling(ms);const mv=pose(t);moves(ms);if(mv)lights();soak();if(XF.value>0){XF.value=Math.max(0,XF.value-Math.min(dt,60)/420);busy=1}if(!drag&&Math.abs(vel)>.0004){yaw=lim(yaw+vel);vel*=.9;busy=1}
   const far=place(W0,H0,still?0:Math.min(dt,50)/1000);EA=far>.012||drag||ABS(vel)>.0004?.75:.4;const go=mv||drag||busy||far>.012;if(go&&was&&dt<400)rate(dt);if(go||was){was=go;busy=0;lag=dt>55&&dt<4000?lag+(dt>400?4:1):0;if(!slow&&lag>7){slow=1;sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(1024,1024);size(host.clientWidth||W0,host.clientHeight||H0)}draw(true)}else if(n<MAX)draw(false);EA=1}
@@ -949,7 +1011,7 @@ const WET=new WeakSet();function soak(force){if(!force&&(DIE.length||performance
 function warm(){const L=[B(1,1,1,'white'),B(1,1,1,'wood'),B(1,1,1,'field'),B(1,1,1,'glass'),B(1,1,1,'acryl'),B(1,1,1,'gold'),B(1,1,1,'lamp'),B(1,1,1,'brick'),cut('p1y'),cut('tree'),cut('divi')];if(typeof PROPS!=='undefined')L.push(PROPS.ad());const g=grp(L);g.position.y=-40;g.traverse(o=>{o.frustumCulled=false;if(o.userData.cut)o.customDepthMaterial=MT.get(o.userData.cut);if(o.isMesh)o.castShadow=o.receiveShadow=true});scene.add(g);sample(0,.4);sample(1,.4);scene.remove(g);n=0;view=null;for(const k in PIC)soaking.push(PIC[k].t)}
 function update(a,end){const W=want(a,end),flow=!!(a.show||a.life),sid=a.show?a.show.set+(a.show.set==='home'?a.home:''):'axo'+(a.at===undefined||a.at===''&&!a.axo),first=!parts.ground,soft9=!first&&!still&&!a.now,turn=soft9&&SID!==sid&&!!(a.show||a.axo),ms=performance.now(),t=ms/1000,say=a.show?JSON.stringify(a.show):'',news=say!==SHOW,from={};SID=sid;SHOW=say;
   if(turn){bury();READY=ms+(SWAP+FOLK+.42)*1000;HOLD=ms+140;swapAt=ms+SWAP*1000;dark1=a.night?1:0}else{if(news)READY=ms+450;dark1=a.night?1:0;if(!swapAt)dark=dark1}
-  fogFar=W.ground[0]==='pent'?68:95;const sigs={};for(const k in W)sigs[k]=JSON.stringify(W[k][0]);
+  {const g=W.ground[0].replace(/1$/,'');fogFar={pent:68,river:430,mars:150,deep:62,mind:110}[g]||95;scene.fog.color.set({mars:'#e0ab86',deep:'#7fb4c2',mind:'#ded2ea'}[g]||'#d4d8d8')}const sigs={};for(const k in W)sigs[k]=JSON.stringify(W[k][0]);
   for(const k in parts){const p=parts[k],c=p.g.userData.cuts;if(W[k]&&p.sig===sigs[k]&&!(flow&&news&&p.moved))continue;const land=/^(ground|slab)$/.test(k);if(!soft9||!flow&&!turn&&!(c&&W[k])||land&&!turn){drop(k);continue}
     if(land)die(k,ms,1);else if(!turn&&c&&W[k]&&!p.moved){from[k]=c[0].position.clone();drop(k)}else die(k,ms)}
   for(const k in W){const sig=sigs[k];if(parts[k])continue;const id=keyOf(a,k,sig),g=PRE.get(id)||make(a,k,W[k]);PRE.delete(id);const c=g.userData.cuts,folk1=!!c||k[0]==='$',land=/^(ground|slab)$/.test(k),was=from[k],up=flow&&!land,q=parts[k]={g,sig,miss:g.userData.miss,up,fast:!!a.show||/^p\d|^car$/.test(k)||k==='me',y0:folk1?Math.max(0,g.userData.box.min.y||0):0,t0:first||a.now||was?t-9:turn?t+SWAP+(folk1?FOLK:0):flow?t+(folk1?.12:0):t};if(!isFinite(q.y0))q.y0=0;
@@ -989,7 +1051,7 @@ function toysOf(a,o,b){const L=[],y=b.min.y,z=b.max.z,put=(g,x,dz,ry,w,h)=>{cons
 function focus(k){if(LK){LK=null;yaw=yaw9=0;if(still)view=null;busy=1}if(k!==zone){zone=k;yaw=vel=0;busy=1}}
 
 function snap(){bury();swapAt=HOLD=READY=0;XF.value=0;dark=dark1;MODE=+!!LK?.m;const t=performance.now()/1000;for(const k in parts){parts[k].t0=t-9;parts[k].glide=0}for(const n in SKY1){BG[n].value.copy(SKY1[n]);delete SKY1[n]}view=null;pose(t);lights();place(W0,H0);busy=1}
-return {thing,one:load1,rest,onpic:f=>onpic=f,ongl:f=>ongl=f,lost:()=>lost9,photo,prep,snap,fade,/* 새 무대에 사람까지 다 나올 때까지 남은 시간(밀리초) */until:()=>Math.max(0,READY-performance.now()),eye:()=>view&&[cam.position.x,cam.position.y,cam.position.z,view.D],dying:()=>DIE.length,standing:()=>Object.entries(parts).filter(([k,p])=>/^(set|home)$/.test(k)&&p.g.children.some(g=>g.visible)).map(x=>x[0]),/* 제목 뒤로는 집이 하늘에 녹는다. y: 화면 위에서부터의 몫, 0이면 끔 */mist:y=>{const v=y?1-y:9;if(v!==BG.mist.value){BG.mist.value=v;busy=1}},half:k=>ROOMS[k][0]/2,dye,rect,plates,people,alias:o=>Object.assign(ALIAS,o),ink:k=>INKS[k]?.value||0,box:k=>parts[k]?.g.userData.box,kit:{T,B,C,S,E,M,V,geo,limb,grp,at,rot,raw,cut:(...a)=>cut(...a),who:(...a)=>who(...a),F,CAR,JOB,OLDP,tree,pine,mass,wheel,mat,MT,glow,base,row:n=>PIC[n]},tint,pad,act,play,look,air,head,shakeCam:()=>{quake=performance.now();busy=1},has:k=>!!parts[k],load,pic:k=>PIC[k],init,update,focus,shot,spots,watch:f=>heard=f,stats:()=>{const t=performance.now();for(let i=0;i<20;i++)sample(i,.4);const px=new Uint8Array(4),g=ren.getContext();present();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);busy=1;return {ms:(performance.now()-t)/20,tris:ren.info.render.triangles,n}}};
+return {thing,one:load1,rest,onpic:f=>onpic=f,ongl:f=>ongl=f,lost:()=>lost9,photo,prep,snap,fade,/* 새 무대에 사람까지 다 나올 때까지 남은 시간(밀리초) */until:()=>Math.max(0,READY-performance.now()),eye:()=>view&&[cam.position.x,cam.position.y,cam.position.z,view.D],dying:()=>DIE.length,standing:()=>Object.entries(parts).filter(([k,p])=>/^(set|home)$/.test(k)&&p.g.children.some(g=>g.visible)).map(x=>x[0]),/* 제목 뒤로는 집이 하늘에 녹는다. y: 화면 위에서부터의 몫, 0이면 끔 */mist:y=>{const v=y?1-y:9;if(v!==BG.mist.value){BG.mist.value=v;busy=1}},half:k=>ROOMS[k][0]/2,dye,rect,plates,people,alias:o=>Object.assign(ALIAS,o),ink:k=>INKS[k]?.value||0,box:k=>parts[k]?.g.userData.box,kit:{T,B,C,S,E,M,V,geo,limb,grp,at,rot,raw,cut:(...a)=>cut(...a),who:(...a)=>who(...a),self:(...a)=>self(...a),LAND,RG,bow3,fence,F,CAR,JOB,OLDP,tree,pine,mass,wheel,mat,MT,glow,base,row:n=>PIC[n]},tint,pad,act,play,look,air,head,shakeCam:()=>{quake=performance.now();busy=1},has:k=>!!parts[k],load,pic:k=>PIC[k],init,update,focus,shot,spots,watch:f=>heard=f,stats:()=>{const t=performance.now();for(let i=0;i<20;i++)sample(i,.4);const px=new Uint8Array(4),g=ren.getContext();present();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);busy=1;return {ms:(performance.now()-t)/20,tris:ren.info.render.triangles,n}}};
 })();
 
 ;
@@ -1107,7 +1169,7 @@ SE.space=SE.moon;return [SE,P]})();
 ;
 
 
-const PICKS=(()=>{if(!window.THREE)return {};const {T,B,C,S,E,M,limb,grp,at,rot,geo,cut,who,F,CAR,JOB,tree,pine,raw,glow,sign}=Scene3D.kit,PI=Math.PI,N=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+const PICKS=(()=>{if(!window.THREE)return {};const {T,B,C,S,E,M,limb,grp,at,rot,geo,cut,who,F,CAR,JOB,tree,pine,raw,glow,sign,self,LAND,RG,bow3}=Scene3D.kit,PI=Math.PI,N=(n,f)=>Array.from({length:n},(_,i)=>f(i));
 const signAt=(t,x,y,z,w,h,bg,fg)=>at(sign(t,w,h,bg,fg),x,y,z);
 const G='#94ad69',SOIL='#a3805a',win=(x,y,z,w=.9,h=.8)=>grp(B(w+.14,h+.14,.05,'white',x,y-.07,z),B(w,h,.09,'black',x,y,z));
 const cloud=(x,y,z,s=1)=>grp([[0,0,1],[.8,-.1,.7],[-.8,-.12,.75],[.3,.35,.7]].map(([a,b,r])=>S(r*s*.62,'white',x+a*s*.8,y+b*s,z,[1.2,.8,.8])));
@@ -1125,6 +1187,8 @@ const stones=(x,z,n,s=1)=>grp(N(n*2,i=>S(.27,i%3?'#6d6f70':'#85878a',x+(i%n)*.42
 const leaf=(s,w,h,c,o,y=0,z=1.2)=>grp(B(w/2,h,.12,c,s*w/4,y,z),o?o(s*w/4):0);
 
 const balc=(s,w,c,hs=[.0,2.62],z=1.2)=>grp(B(w/2,5.3,.1,c,s*w/4,0,z),hs.map(y=>[B(w/2-.35,1.75,.09,'white',s*w/4,y+.45,z+.03),[-1,1].map(k=>B(w/4-.27,1.6,.1,'black',s*w/4+k*(w/8-.07),y+.52,z+.05)),B(w/2-.2,.09,.3,'white',s*w/4,y+.36,z+.14),B(w/2-.2,.06,.06,'grey',s*w/4,y+1.0,z+.27),N(5,i=>B(.03,.6,.03,'grey',s*w/4+(i-2)*(w/2-.4)/4,y+.42,z+.27))]));
+
+const OPEN=a=>a.at!=='home';// 다음 질문들, 살아 보기, 견적
 const water=(w,d,z)=>grp(B(w,.06,d,raw('#7fb0b8'),0,-.05,z),N(9,i=>wave(-w*.42+i*w*.105,z-d*.3+(i%3)*d*.28)));
 const home={
 gosi:{on:{o1:()=>at(cells(-1,0,1),-2.45,0,0),o2:()=>at(cells(1,0,1),2.45,0,0),o3:()=>grp(at(cells(-1,1,2),-2.45,0,0),at(cells(1,1,2),2.45,0,0),N(2,i=>grp(B(2.4,2.5,.12,'white',0,(i+1)*2.6,-1.95),B(2.4,.12,3,'grey',0,(i+1)*2.6-.12,-.4),at(F.bed('#dddddd',.8),-.5,(i+1)*2.6,-.9))),B(2.5,.14,3.1,'grey',0,7.7,-.4),C(.75,.75,1.2,'#d9a93f',-2.2,8.15,-.8),B(1.9,.35,1.7,'grey',-2.2,7.8,-.8)),o4:()=>grp(signAt('고/시/원',4.05,3.4,1.1,.8,3.1,'#f4ebdd','#a83a2a'),B(.3,.1,.1,'dark',3.75,5,1.05))},
@@ -1167,13 +1231,13 @@ city:{on:{o1:()=>grp(at(gable('ci',4.8,1.5,7.4,'#6f5a52',0,0),0,5.38,-.9,PI/2),B
   o4:()=>grp(limb([4.9,0,2.6],[4.8,2.2,2.6],.17,.1,'#6b5442',8),[[4.8,3,2.6,1.1],[4,2.7,2.7,.8],[5.6,2.7,2.5,.85],[4.9,3.8,2.5,.75]].map(([x,y,z,r])=>S(r,'#7d8f5c',x,y,z,[1.05,.8,.9])),N(12,i=>S(.12,'#d9793a',3.6+(i*.67%2.7),2.3+(i*.41%1.5),3.5-(i%3)*.12)),N(6,i=>B(.6,.05,.45,'conc',-1.2+(i%2)*.12,0,4.7-i*.55)))},
  now:{p7:()=>grp(B(3.7,.2,.7,'tile',-1.2,2.1,5.35),[-1,1].map(s=>[B(1.42,1.95,.08,'#3f6f78',-1.2+s*.73,.03,5.3),N(4,i=>B(.05,1.6,.03,'#6f98a0',-1.2+s*.73+(i-1.5)*.32,.2,5.36)),S(.07,'gold',-1.2+s*.14,1,5.4)])),p8:()=>leaf(-1,6.7,5.3,'brick',x=>[win(x,.9,1.25,2.1,1.3),win(x,3.6,1.25,1.9,1.2)]),p9:()=>leaf(1,6.7,5.3,'brick',x=>[B(1.05,2.15,.1,'walnut',x-1,.05,1.26),win(x+.65,.9,1.25,1.2,1.3),win(x,3.6,1.25,1.9,1.2)])},
  go:[['o2','rise',500],['o4','pop',1100],['p7','fold',2200],['p8','openl',2500],['p9','openr',2500]],cam:[[[-6.6,0,-2,6.6,7,5.5],-.34,.24,0],[[-3.3,0,-2.6,3.3,5.4,1.1],-.14,.1,2700,1.7]]},
-river:{on:{o1:()=>grp(N(13,i=>grp(B(6-i*.13,1.12,3.7-i*.05,i%2?'#9fb6bd':'#b3c5c9',0,5.36+i*1.18,-.9),B(6.15-i*.13,.08,3.85-i*.05,'white',0,6.46+i*1.18,-.9),N(4,k=>B(.05,1.1,.05,'white',(k-1.5)*(1.75-i*.04),5.36+i*1.18,.97-i*.025)))),E('rcap',[[-2.2,0],[2.2,0],[2.2,2.6],[-2.2,.9]],3,'#b3c5c9',0,20.7,-.9)),
-  o2:()=>at(grp(N(19,i=>grp(B(3.8,1.1,3.2,i%2?'#9fb6bd':'#b3c5c9',0,i*1.18,0),B(3.95,.08,3.35,'white',0,i*1.18+1.1,0))),E('rcp2',[[-1.9,0],[1.9,0],[1.9,.8],[-1.9,2.4]],2.8,'#b3c5c9',0,22.4,0),B(2.4,.9,1.6,'glass',-2.6,14,.4),B(2.4,.1,1.7,'white',-2.6,13.9,.4)),6.6,0,-1.6),
-  o3:()=>grp(water(26,8,-8.2),B(26,.24,.8,'#c9cdc9',0,.75,-8.6),N(7,i=>B(.35,.8,.7,'conc',-12+i*4,-.02,-8.6)),N(6,i=>N(8,k=>{const a=PI*k/8,b=PI*(k+1)/8,x=-10+i*4,p=t=>[x-1.9*Math.cos(t),.95+1.25*Math.sin(t),-8.25];return limb(p(a),p(b),.06,.06,'#a8503e',5)})),
-   N(17,i=>B(1.05,1+(i*2.7%2.2),1,i%3?'#cfd3cf':'#d8cfbb',-12+i*1.5,-.05,-12.8)),S(1,'#93a088',3.4,-.4,-13.6,[4.4,2.9,1]),C(.09,.05,1.7,'white',3.4,2.4,-13.4,8),C(.26,.26,.25,'white',3.4,3.1,-13.4,14)),
-  o4:()=>grp(B(24,.04,.9,raw('#8f8a7c'),0,-.02,-3.9),N(6,i=>S(.42,i%2?'#7f9d5a':'#94a86c',-5.6+i*2.3*(i>2?1.05:1),.3,-4.5,[1,.8,.8])))},
- now:{p1:()=>at(grp(E('fery',[[-1.4,.45],[1.5,.5],[1.1,0],[-1.2,0]],.7,'white',0,0,0,.04),B(1.7,.4,.55,'black',-.1,.5,0),B(1.9,.06,.65,'white',-.1,.9,0)),-1.6,0,-6.2),p8:()=>grp(B(3.2,5.3,.06,'glass',-1.66,0,1.2),N(3,i=>B(.07,5.3,.1,'white',-3.25+i*1.6,0,1.2)),[0,2.68,5.24].map(y=>B(3.25,.12,.16,'white',-1.66,y,1.2)),B(3.15,1.1,.03,'#9fb6bd',-1.66,2.8,1.16)),p9:()=>grp(B(3.2,5.3,.06,'glass',1.66,0,1.2),N(3,i=>B(.07,5.3,.1,'white',.06+i*1.6,0,1.2)),[0,2.68,5.24].map(y=>B(3.25,.12,.16,'white',1.66,y,1.2)),B(3.15,1.1,.03,'#9fb6bd',1.66,2.8,1.16))},
- go:[['o1','rise',400],['o2','rise',650],['p1','float',2600],['p8','sashl',2500],['p9','sashr',2500]],cam:[[[-4.6,0,-7,8.4,23,1.2],-.42,.14,0],[[-3.2,0,-2.6,3.2,2.95,1.1],-.1,.13,2600,1.7]]},
+river:{on:{o1:()=>grp(N(4,i=>grp(B(6-i*.13,1.12,3.7-i*.05,i%2?'#9fb6bd':'#b3c5c9',0,5.36+i*1.18,-.9),B(6.15-i*.13,.08,3.85-i*.05,'white',0,6.46+i*1.18,-.9),N(4,k=>B(.05,1.1,.05,'white',(k-1.5)*(1.75-i*.04),5.36+i*1.18,.97-i*.025)))),E('rcap',[[-2.7,0],[2.7,0],[2.7,2.2],[-2.7,.8]],3,'#b3c5c9',0,10.08,-.9)),
+  o2:(q,a)=>a.snap?grp():at(grp(N(34,i=>grp(B(3.8,1.1,3.2,i%2?'#9fb6bd':'#b3c5c9',0,i*1.18,0),B(3.95,.08,3.35,'white',0,i*1.18+1.1,0))),E('rcp2',[[-1.9,0],[1.9,0],[1.9,.8],[-1.9,2.4]],2.8,'#b3c5c9',0,40.12,0)),11.4,-30,-7),
+  v1:(q,a)=>grp(LAND.river(a.snap?2:0)),
+
+  o4:(q,a)=>a.snap?grp():grp([-1,1].map(s=>grp(B(.7,.4,5.4,'#a9835f',s*6.85,-.01,.4),N(7,i=>S(.4,i%2?'#7f9d5a':'#94a86c',s*6.85,.55,-1.9+i*.78,[1,.9,1])))))},
+ now:{p2:()=>signAt('38층',-4.6,-2.6,5.72,3.5,1.55,'#f4efe2','#2f4f5f'),p1:()=>at(grp(E('fery',[[-1.4,.45],[1.5,.5],[1.1,0],[-1.2,0]],.7,'white',0,0,0,.04),B(1.7,.4,.55,'black',-.1,.5,0),B(1.9,.06,.65,'white',-.1,.9,0)),-9,-29.9,-78,0,6),p8:()=>grp(B(3.2,5.3,.06,'glass',-1.66,0,1.2),N(3,i=>B(.07,5.3,.1,'white',-3.25+i*1.6,0,1.2)),[0,2.68,5.24].map(y=>B(3.25,.12,.16,'white',-1.66,y,1.2)),B(3.15,1.1,.03,'#9fb6bd',-1.66,2.8,1.16)),p9:()=>grp(B(3.2,5.3,.06,'glass',1.66,0,1.2),N(3,i=>B(.07,5.3,.1,'white',.06+i*1.6,0,1.2)),[0,2.68,5.24].map(y=>B(3.25,.12,.16,'white',1.66,y,1.2)),B(3.15,1.1,.03,'#9fb6bd',1.66,2.8,1.16))},
+ go:[['o1','rise',400],['o2','rise',650],['p1','float',2600],['p8','sashl',2500],['p9','sashr',2500]],cam:[[[-7.6,-10.5,-4,10.5,12,5.6],-.42,.2,0],[[-5.6,-.6,-3.8,5.6,5.4,5.4],-.4,.32,2600,1.7]]},
 pangyo:{on:{o1:()=>grp(B(4.6,.2,5,'white',-1.6,4.74,-1.1),B(5.2,2.5,5.6,'white',4.4,2.55,-.4),B(4.7,1.5,.06,'black',4.4,3.05,2.42),N(16,i=>B(.07,1.9,.12,'walnut',2.2+i*.29,2.85,2.5)),B(5.4,.14,5.8,'grey',4.4,5.05,-.4),B(.2,2.55,3.6,'white',6.85,0,-1.2),C(.09,.09,2.55,'dark',6.7,0,2.1,10)),
   o2:()=>grp(at(CAR.sedan(),5.2,0,.6,-PI/2,.92),B(3,.05,5.2,'conc',5.3,-.03,2.4)),
   o3:()=>grp(B(6.6,.12,3,raw('#dcd3bd'),-.3,-.05,-5),B(.16,3,3,'white',-3.7,0,-5),B(7,3,.16,'white',-.3,0,-6.6),at(cut('tree1',3.9),.2,0,-5),[[-1.6,.35],[-1.05,.22],[1.6,.3]].map(([x,r])=>S(r,'#9a9c98',x,r*.4,-4.4,[1.3,.7,1]))),
@@ -1195,7 +1259,33 @@ pent:{on:{o1:()=>grp(B(3.4,.05,1.8,raw('#6fb0bd'),3.6,.0,3.9),B(3.7,.03,2.1,'whi
  now:{p1:()=>grp(cloud(-7,-3.2,4,1.5),cloud(6.6,-4.6,5,1.7),cloud(-5.4,-6.4,6,1.3)),p2:()=>grp(N(9,i=>B(1.3,2+i*1.7%3,1.3,i%2?'#cfd3cf':'#d8cfbb',-8.5+i*2.1,-10.6,7+(i%3)*1.6))),...Object.fromEntries([-1,1].map((s,j)=>['p'+(8+j),()=>grp(B(4.6,3.4,.06,'glass',s*2.33,0,1.2),N(4,i=>B(.07,3.4,.1,'white',s*(.06+i*1.52),0,1.2)),[0,3.32].map(y=>B(4.6,.1,.14,'white',s*2.33,y,1.2)))]))},go:[['home','heave',0],['slab','heave',0],['o1','heave',0],['nook','heave',0],['p8','heave',0],['p9','heave',0],['me','heave',0],['p1','float',900],['p8','sashl',2400],['p9','sashr',2400]],cam:[[[-5.2,-7.4,-2,5.2,5.4,5],-.38,.15,0],[[-4.6,0,-3,4.6,3.6,1.1],-.1,.09,2600,1.5]]},
 mansion:{on:{o1:()=>grp([-1,1].map(s=>grp(B(4.6,3.6,4,'white',s*7.75,0,-1.3),[-1.2,0,1.2].map(x=>win(s*7.75+x,1,.7,.7,1.7)),B(5,.25,4.4,'white',s*7.75,3.6,-1.3),gable('mw',5,1.1,4,'tile',3.85,-1.3).translateX(s*7.75))),[-5,-3,3,5].map(x=>grp(C(.28,.23,4.1,'white',x,0,1.5),B(.75,.2,.75,'white',x,4.05,1.5))),B(11.4,.4,1.4,'white',0,4.25,1.3),E('mped',[[-5.7,0],[5.7,0],[0,2]],1.3,'#e9dfca',0,4.65,1.3),S(1,'#c9b27a',0,6.4,-1,[1.5,1.2,1.5])),
   o2:()=>grp(C(1.3,1.3,.35,'conc',0,0,7,34),C(1.15,1.15,.05,raw('#7fb0b8'),0,.33,7,34),C(.14,.1,.7,'conc',0,.35,7),C(.2,.55,.18,'conc',0,.95,7,24))},
- now:{p1:()=>grp(B(22,.26,13,raw(G),0,-.27,12.1),B(2.6,.03,13.5,'#dcd3bd',0,0,11.8),N(5,i=>[-1,1].map(s=>pine(s*2.6,6.4+i*2.5,2.8)))),p2:()=>grp([-1,1].map(s=>grp(B(.8,2.6,.8,'conc',s*1.9,0,17.6),S(.42,'gold',s*1.9,2.95,17.6),B(5,1.5,.3,'white',s*4.8,0,17.6)))),p3:()=>at(cut('waiter'),1.15,0,16.4),p4:()=>at(CAR.driver(),6.6,0,5.6,-PI/2,.85),...Object.fromEntries([-1,1].map((s,j)=>['p'+(8+j),()=>grp(B(5.4,4.1,.12,'#efe6d2',s*2.72,0,1.2),[1.75,3.75].map(x=>[win(s*x,.75,1.26,1,2),S(.5,'black',s*x,2.95,1.24,[1,.55,.12])]),B(.95,2.9,.12,'walnut',s*.5,.02,1.28))]))},say:{staff:'p3'},go:[['p3','bow',700],['p3','out',2900],['p2','fold',2900],['o1','pop',900],['p8','openl',3700],['p9','openr',3700]],cam:[[[-2.4,0,13,2.4,3.4,17.6],-.12,.16,0],[[-7.4,0,-1,7.4,6.8,11],-.16,.26,1500,2.6],[[-3.9,0,-3,3.9,4,1.1],-.08,.09,3700,1.4]]}
+ now:{p1:()=>grp(B(22,.26,13,raw(G),0,-.27,12.1),B(2.6,.03,13.5,'#dcd3bd',0,0,11.8),N(5,i=>[-1,1].map(s=>pine(s*2.6,6.4+i*2.5,2.8)))),p2:()=>grp([-1,1].map(s=>grp(B(.8,2.6,.8,'conc',s*1.9,0,17.6),S(.42,'gold',s*1.9,2.95,17.6),B(5,1.5,.3,'white',s*4.8,0,17.6)))),p3:()=>at(cut('waiter'),1.15,0,16.4),p4:()=>at(CAR.driver(),6.6,0,5.6,-PI/2,.85),...Object.fromEntries([-1,1].map((s,j)=>['p'+(8+j),()=>grp(B(5.4,4.1,.12,'#efe6d2',s*2.72,0,1.2),[1.75,3.75].map(x=>[win(s*x,.75,1.26,1,2),S(.5,'black',s*x,2.95,1.24,[1,.55,.12])]),B(.95,2.9,.12,'walnut',s*.5,.02,1.28))]))},say:{staff:'p3'},go:[['p3','bow',700],['p3','out',2900],['p2','fold',2900],['o1','pop',900],['p8','openl',3700],['p9','openr',3700]],cam:[[[-2.4,0,13,2.4,3.4,17.6],-.12,.16,0],[[-7.4,0,-1,7.4,6.8,11],-.16,.26,1500,2.6],[[-3.9,0,-3,3.9,4,1.1],-.08,.09,3700,1.4]]},
+
+deep:{on:{o1:(q,a)=>{const a0=OPEN(a)?1.75:.05;return grp(OPEN(a)?0:at(M(geo('vault',()=>{const g=new T.CylinderGeometry(1,1,2.787,36,1,true,0,PI);g.rotateZ(PI/2);g.rotateX(-PI/2);return g}),'dome'),0,0,1.6,0,6.1),N(a.snap?11:8,i=>bow3(-8.4+i*2.4,1.6,6.1,6.1,a0,PI-.05,14,.09,'white')),[1.1,1.571,2.05,2.6].filter(t=>t>a0).map(t=>limb([-8.4,Math.sin(t)*6.1,1.6+Math.cos(t)*6.1],[a.snap?15.6:8.4,Math.sin(t)*6.1,1.6+Math.cos(t)*6.1],.05,.05,'white',6)),B(a.snap?24:17,.45,.4,'white',a.snap?3.5:0,-.02,-4.5),OPEN(a)?0:B(17,.22,.4,'white',0,-.02,7.7))},
+  o2:()=>grp(B(6.9,.3,4.3,'#e0a04c',0,2.84,-.9),B(5.2,.75,3,'#e0a04c',0,3.14,-.9),[-1.6,0,1.6].map(x=>grp(rot(C(.27,.27,.08,'white',x,3.47,.62,20),PI/2,0,0),S(.2,'black',x,3.51,.62,[1,1,.35]))),C(.09,.09,1.3,'white',1.9,3.89,-1,10),limb([1.9,5.15,-1],[1.9,5.15,-.4],.09,.14,'red',12),[-1,1].map(s=>B(.3,2.8,4.1,'#e0a04c',s*3.5,0,-.9))),
+  v1:(q,a)=>grp(LAND.deep(a.snap?2:0))},
+ now:{p1:()=>at(grp(S(1,'#e8c14e',0,0,0,[1.9,.8,.8]),B(.7,.6,.5,'#e8c14e',.1,.65,0),limb([.1,1.2,0],[.1,1.7,0],.05,.05,'dark',6),B(.4,.09,.09,'dark',-.1,1.66,0),[-.9,-.1,.7].map(x=>S(.2,'black',x,.1,.72,[1,1,.5])),B(.1,.9,.9,'red',1.95,-.45,0)),2.4,5.2,-6.2,0,1),
+  ...Object.fromEntries([-1,1].map((s,j)=>['p'+(8+j),()=>leaf(s,6.7,2.8,'#e0a04c',x=>[-.75,.75].map(d=>grp(rot(C(.56,.56,.1,'white',x+d,1.45,1.24,28),PI/2,0,0),S(.43,'black',x+d,1.5,1.27,[1,1,.14]))))]))},
+ go:[['p1','passl',500],['p8','openl',2300],['p9','openr',2300]],cam:[[[-8.2,0,-6,8.2,9.6,7.4],-.34,.16,0],[[-3.3,0,-2.6,3.3,3.1,1.1],-.1,.09,2600,1.7]]},
+
+mind:{on:{o1:()=>grp([-1,1].map(s=>grp(B(3.3,3,3.8,'#f4ead8',s*5.7,0,-1.4),[-.8,.8].map(x=>win(s*5.7+x,.9,.55,.75,1.5)),B(3.6,.22,4.1,'white',s*5.7,3,-1.4),C(1.05,1.05,1.5,'#f4ead8',s*5.7,3.22,-1.4,24),C(1.35,.03,2.1,'#d98aa8',s*5.7,4.72,-1.4,24),S(.14,'gold',s*5.7,6.9,-1.4))),B(8.4,.3,5,'white',0,3.56,-1),[-3.6,-1.3,1.3,3.6].map(x=>C(.22,.18,3.55,'white',x,0,1.75,16)),B(8,.3,1,'white',0,3.55,1.75),E('mdp',[[-4,0],[4,0],[0,1.5]],.9,'#f4ead8',0,3.86,1.7),C(1.7,1.7,1.1,'#f4ead8',0,3.86,-1.4,30),S(1.75,'#d98aa8',0,4.9,-1.4,[1,.95,1]),C(.06,.02,1.3,'gold',0,6.4,-1.4,8)),
+  o2:(q,a)=>grp(LAND.mind(),a.snap?0:[-1,1].map(s=>[B(1.3,.05,4,'white',s*7.3,-.005,2.5),B(1.05,.05,3.7,raw('#6fc4d0'),s*7.3,.015,2.5)])),
+  o9:(q,a)=>{const pod=grp(B(2.5,.34,.95,'dark',0,0,0),B(2.35,.16,.85,'#8fb9c4',0,.34,0),limb([.75,.5,0],[1.25,1.0,0],.13,.13,'#8fb9c4',10),at(rot(self(a.me|0,a.y??30),0,0,-1.38),-1.0,.62,.2),
+
+     B(.34,.42,.34,'white',.78,.78,.02),B(.1,.2,.4,'#6fd0da',.62,.86,.05),[0,1,2].map(i=>limb([.95,1.12,-.05],[1.3+i*.12,1.75+i*.12,-.35],.028,.028,['#c8392b','#e8c14e','#46566b'][i],6)),B(.5,1.9,.4,'grey',1.6,0,-.45),B(.34,.24,.03,'#6fd08a',1.6,1.4,-.23),B(.34,.1,.03,'#e8c14e',1.6,1.15,-.23));
+   if(a.snap)return at(pod,-1.75,0,7.75,.0,.98);
+   return at(grp(B(6.6,.2,3.4,'conc',0,-.2,0),B(6.6,2.9,.14,'#b9b6ae',0,0,-1.65),[-1,1].map(s=>B(.14,2.9,3.4,'#a8a59e',s*3.3,0,0)),win(-2,1.3,-1.55,.7,.6),at(pod,.25,.0,.3,0,1.25),C(.17,.17,.24,'#c8392b',-2.45,0,.7,14),C(.13,.13,.2,'#e8c14e',-2.05,0,.95,14),C(.02,.02,.4,'dark',-1.2,2.5,-.3,5),S(.13,'lamp',-1.2,2.42,-.3),glow(-1,2,.7,.9,5),
+
+     [0,1,2].map(i=>limb([1.95+i*.2,2.3,-.3],[1.7+i*.35,5.4,-1.2],.05,.05,['#c8392b','#e8c14e','#7fd0da'][i],7))),0,-5.9,6.6)}},
+ now:Object.fromEntries([-1,1].map((s,j)=>['p'+(8+j),()=>leaf(s,7.8,3.5,'#f4ead8',x=>[win(x+s*.75,.8,1.25,1.15,1.8),B(.9,2.7,.12,'walnut',s*.47,.02,1.27)])])),
+ go:[['o9','tremble',500],['o1','rise',700],['p8','openl',2700],['p9','openr',2700]],cam:[[[-7.6,-5.9,-3,7.6,7,8.3],-.3,.12,0],[[-6.4,-5.7,-2.6,6.4,4.4,7],-.16,.08,2900,1.4]]},
+
+mars:{on:{o1:(q,a)=>grp(OPEN(a)?0:(m=>{m.scale.set(1,.78,1);m.position.set(0,0,1.2);return m})(M(geo('hemi',()=>new T.SphereGeometry(8.6,40,14,0,PI*2,0,PI/2)),'dome')),N(10,i=>{const t=(OPEN(a)?PI:0)+i*PI*(OPEN(a)?1:2)/(OPEN(a)?9:10)+(OPEN(a)?0:.31),p=u=>[Math.cos(t)*Math.cos(u)*8.6,Math.sin(u)*6.7,1.2+Math.sin(t)*Math.cos(u)*8.6];return N(8,k=>limb(p(PI/2*k/8),p(PI/2*(k+1)/8),.07,.07,'white',6))}),[.42,.88].map(u=>N(OPEN(a)?18:36,k=>{const p=e=>[Math.cos(e)*Math.cos(u)*8.6,Math.sin(u)*6.7,1.2+Math.sin(e)*Math.cos(u)*8.6],s=(OPEN(a)?PI:0);return limb(p(s+k*PI/18),p(s+(k+1)*PI/18),.045,.045,'white',5)})),N(OPEN(a)?24:48,k=>{const t=(OPEN(a)?PI:0)+(k+.5)*PI/24;return at(B(1.16,.4,.3,'white'),Math.cos(t)*8.6,.18,1.2+Math.sin(t)*8.6,-t+PI/2)})),
+  o2:()=>grp(B(7,.26,4.4,'white',0,2.84,-.9),(m=>{m.scale.set(3.3,1.15,2);return m})(M(geo('hemi1',()=>new T.SphereGeometry(1,30,10,0,PI*2,0,PI/2)),'white',0,3.1,-.9)),[-1,1].map(s=>B(.3,2.8,4.2,'white',s*3.5,0,-.9)),C(.05,.04,1.5,'grey',2.2,3.6,-1.2,8),at(rot(C(.1,.55,.25,'white',0,0,0,22),.7,0,-.5),2.2,5.1,-1.2),signAt('화성/1번지',-4.75,1.15,1.6,1.5,1.05,'#f4efe2','#a83a2a'),B(.1,1.2,.1,'grey',-4.75,0,1.5)),
+  v1:(q,a)=>grp(LAND.mars(a.huddle?3:0))},
+ now:{p1:()=>at(grp(B(1.9,.3,1.1,'white',0,.5,0),[-.75,0,.75].flatMap(x=>[-.6,.6].map(z=>rot(C(.27,.27,.2,'dark',x,.17,z,16),PI/2,0,0))),B(1.2,.05,.9,'#3f5f86',-.25,.85,0),limb([.75,.8,0],[.75,1.45,0],.04,.04,'grey',6),B(.34,.2,.2,'dark',.75,1.42,0)),4.6,0,7.2,0,1),
+  ...Object.fromEntries([-1,1].map((s,j)=>['p'+(8+j),()=>leaf(s,6.7,2.8,'white',x=>[B(1.05,2.3,.1,'#d9793a',s*.54,.02,1.27),rot(C(.24,.24,.08,'black',s*.54,1.5,1.33,20),PI/2,0,0),rot(C(.62,.62,.1,'grey',x+s*.5,1.45,1.24,28),PI/2,0,0),S(.5,'black',x+s*.5,1.5,1.27,[1,1,.14])])]))},
+ go:[['p1','arrive',400],['o1','pop',300],['p8','sashl',2500],['p9','sashr',2500]],cam:[[[-8.6,0,-6,8.6,8.4,9],-.34,.17,0],[[-3.3,0,-2.6,3.3,3,1.1],-.1,.09,2600,1.7]]}
 };
 const row=(n,f)=>N(n,f);
 
@@ -1428,11 +1518,15 @@ function drawBalance(){const v=document.getElementById('balsvg');if(!v)return;co
 ;
 
 const LASTC=w=>(w.charCodeAt(w.length-1)-44032)%28,toward=w=>{const c=LASTC(w);return w+(c===0||c===8?'로':'으로')};
-const HOMEN={gosi:'고시원',base:'반지하',rent:'원룸',parents:'부모님 집',jeonse:'전셋집',local:'내 집 아파트',metro:'신도시 아파트',seoul:'서울 아파트',river:'한강 아파트',gang:'강남 아파트'},homeN=o=>HOMEN[o.v]||o.t.replace(/ (월세|전세)$/,'');
+const HOMEN={gosi:'고시원',base:'반지하',rent:'원룸',parents:'부모님 집',jeonse:'전셋집',local:'내 집 아파트',metro:'신도시 아파트',seoul:'서울 아파트',river:'한강 아파트',gang:'강남 아파트',mind:'가상 세계'},homeN=o=>HOMEN[o.v]||o.t.replace(/ (월세|전세)$/,'');
 
 const R_NOW={gosi:['me. 내년에는 꼭 나간다.','off. 작년에도 그러셨잖아요.'],base:['me. 비가 많이 오네.','off. 창문 닫으세요. 물 들어와요.'],rent:['me. 내일이 월세 날이네.','off. 다음 달부터 5만 원 올릴게요.'],parents:['off. 방 좀 치워라.','me. 알았어. 나갈 때 치울게.'],jeonse:['me. 이 집 살기 좋은데.','off. 저희가 들어와서 살려고요.'],local:['me. 이번 달 관리비가 또 올랐네.','off. 그래도 집은 있잖아.']};
 
 const R_STAY={gosi:['off. 라면 물 올렸는데 드실래요?','me~ 김치는 제가 가져갈게요.'],base:['me. 오늘은 해가 좀 들어오네.','off. 그거 가로등이에요.'],rent:['off. 계약 연장하실 거죠?','me. 월세 5만 원만 깎아 주세요.'],parents:['off. 이번 달에는 나간다며.','me~ 엄마 밥이 맛있어서.']};
+
+const R_FAR={deep:[['바다 밑으로 이사했습니다.','me~ 창밖 좀 봐. 물고기야.','mate. 쟤들도 우리를 보는데.','off. 저쪽에서도 구경하고 있어요.'],['바다 밑에서','me. 오늘 밖에 날씨 어때?','off. 어제랑 똑같아. 젖었어.']],
+ mind:[['가상 세계로 이사했습니다.','me~ 여기서는 배도 안 나왔어.','mate. 누워 있는 몸은 그대로야.','off. 누워 있는 몸은 그대로입니다.'],['가상 세계에서','me. 나 몇 시간째 누워 있지?','off. 몇 년째인지 물어보셔야죠.']],
+ mars:[['화성으로 이사했습니다.','me~ 우리가 이 동네 첫 주민이야.','mate. 두 번째는 언제 온대?','off. 두 번째 분은 내년에 오십니다.'],['화성에서','me. 여보세요? 잘 들리세요?','off. 20분 전에 뭐라고 하셨어요?']]};
 
 const R_JOB={none:[()=>S.pay?'회사를 그만두었습니다.':'일을 하지 않기로 했습니다.','home','me mom','me:hop','me~ 이제 알람 안 맞춰도 돼.','mom. 그럼 시장이나 같이 가자.'],alba:['편의점에서 일을 시작했습니다.','mart','me man','','man. 여기서 로또 1등 나왔어요?','me. 나왔으면 제가 샀죠.'],small:[y=>y>=40&&S.pay?'중소기업으로 옮겼습니다.':'중소기업에 들어갔습니다.','office','me boss','boss:hop','boss~ 오늘 회식 있는 거 알지?','me( 어제도 했는데.'],work:['하던 일을 계속했습니다.','office','me boss','boss:hop','boss~ 오늘 회식 있는 거 알지?','me( 어제도 했는데.'],gov:[y=>y>=58?'임기제 공무원이 되었습니다.':'공무원이 되었습니다.','office','me man','','man. 담당자 바꿔 주세요.','me. 제가 담당자입니다.'],rider:['배달 일을 시작했습니다.','street','me man','scooter@-1.5,.6:pop','man. 치킨이 왜 식었어요?','me. 주소를 옆 동네로 쓰셨던데요.'],shop:['가게를 열었습니다.','shop','me mom','me:hop','me~ 어서 오세요.','mom~ 엄마 또 왔다.'],big:[y=>y>=40&&S.pay?'대기업으로 옮겼습니다.':'대기업에 들어갔습니다.','office','me co','me:hop','co. 사원증은 목에 거시면 돼요.','me~ 집에 갈 때도 하고 갈게요.'],doc:['의사가 되었습니다.','ward','me old','','old. 무릎이 아파서 왔어요.','me. 지금 허리를 짚고 계신데요.'],tuber:['구독자가 백만 명이 되었습니다.','tv','me co','','co. 한 그릇만 더 먹을게요.','me. 이게 세 그릇째예요.'],land:['건물을 물려받았습니다.','street','me co','','co. 사장님, 보일러가 안 돼요.','me. 네, 지금 갑니다.'],chair:['회장이 되었습니다.','office','me staff','','me. 오늘은 각자 먹지.','staff. 네, 회장님. 어디로 모실까요?']};
 
@@ -1447,7 +1541,7 @@ const R_CAR={bike:['자전거를 샀습니다.','street','me pal','','me~ 이제
 const R_PET={turtle:['거북이를 데려왔습니다.','turtle','me. 밥 안 먹어?','turtle. 내일 먹을게.'],cat:['고양이를 데려왔습니다.','cat','me. 어디 갔지? 야옹아.','cat. 네 뒤에.'],dog:['강아지를 데려왔습니다.','dog','me. 방금 산책하고 왔잖아.','dog! 또!'],both:['고양이와 강아지를 데려왔습니다.','both','me. 소파는 누가 뜯었어?','both. 쟤가 그랬어.'],cats:['고양이가 다섯 마리가 되었습니다.','cat cat2 cat3','me. 밥 준 지 10분 됐는데.','cat. 나는 못 먹었어.'],horse:['말을 샀습니다.','horse','me~ 같이 산책 갈까?','off. 저기요, 여기 인도인데요.']};
 const R_OLD={farm:['텃밭을 샀습니다.','garden','me old','','old. 그거 잡초 아니야?','me. 물을 제일 많이 줬는데.'],park:['매일 공원에 나갑니다.','park','me old','','old. 오늘은 일찍 나왔네.','me. 집에 있으니까 눈치 보여서.'],robot:['간병 로봇을 들였습니다.','home','me robot','','me. 내 안경 어디 있어?','robot. 쓰고 계십니다.'],silver:['실버타운에 들어갔습니다.','dinner','me old','','old. 새로 오셨어요?','me~ 네, 잘 부탁드려요.'],cruise:['크루즈를 탔습니다.','ice','me old','','me. 여기는 어느 나라야?','old~ 밥 먹고 물어보자.'],villa:['별장을 샀습니다.','beach','me staff','','me. 재채기 한 번 했는데.','staff. 의사 선생님 오셨습니다.']};
 
-const R3={'off. 작년에도 그러셨잖아요.':'me. 올해는 진짜예요.','off. 창문 닫으세요. 물 들어와요.':'me. 아, 또요?','off. 다음 달부터 5만 원 올릴게요.':'me. 벽에서 물 새는 건요?','me. 알았어. 나갈 때 치울게.':'off. 그게 언제인데?','off. 저희가 들어와서 살려고요.':'me. 지난달에 도배했는데요.','off. 그래도 집은 있잖아.':'me. 집만 있어.','off. 어디로 갈 건데?':'me. 그걸 지금 고르는 중이야.',
+const R3={'mate. 쟤들도 우리를 보는데.':'me. 커튼부터 사자.','off. 저쪽에서도 구경하고 있어요.':'me. 커튼부터 사야겠네요.','off. 어제랑 똑같아. 젖었어.':'me. 우산은 두고 나갈게.','mate. 누워 있는 몸은 그대로야.':'me. 그 얘기는 하지 말자.','off. 누워 있는 몸은 그대로입니다.':'me. 그 얘기는 하지 마세요.','off. 몇 년째인지 물어보셔야죠.':'me. 밥은 누가 먹여 줬어요?','mate. 두 번째는 언제 온대?':'me. 일단 떡부터 돌리자.','off. 두 번째 분은 내년에 오십니다.':'me. 떡을 누구한테 돌리죠?','off. 20분 전에 뭐라고 하셨어요?':'me. 잘 들리냐고요.','off. 작년에도 그러셨잖아요.':'me. 올해는 진짜예요.','off. 창문 닫으세요. 물 들어와요.':'me. 아, 또요?','off. 다음 달부터 5만 원 올릴게요.':'me. 벽에서 물 새는 건요?','me. 알았어. 나갈 때 치울게.':'off. 그게 언제인데?','off. 저희가 들어와서 살려고요.':'me. 지난달에 도배했는데요.','off. 그래도 집은 있잖아.':'me. 집만 있어.','off. 어디로 갈 건데?':'me. 그걸 지금 고르는 중이야.',
 'me~ 김치는 제가 가져갈게요.':'off. 계란은 누가 가져와요?','off. 그거 가로등이에요.':'me. 그래도 따뜻해 보이네.','me. 월세 5만 원만 깎아 주세요.':'off. 그럼 10만 원 올릴게요.','me~ 엄마 밥이 맛있어서.':'off. 그럼 밥값을 내.',
 'mom. 그럼 시장이나 같이 가자.':'me. 짐 드는 거였구나.','me. 나왔으면 제가 샀죠.':'man. 그럼 저도 한 장만 주세요.','me( 어제도 했는데.':'boss~ 오늘은 2차도 있어.','me. 제가 담당자입니다.':'man. 그럼 과장님 바꿔 주세요.','me. 주소를 옆 동네로 쓰셨던데요.':'man. 아, 저 이사했죠.','mom~ 엄마 또 왔다.':'me. 엄마, 돈은 안 내도 돼.','me~ 집에 갈 때도 하고 갈게요.':'co. 저도 첫 달에는 그랬어요.','me. 지금 허리를 짚고 계신데요.':'old. 허리도 아파요.','me. 이게 세 그릇째예요.':'co. 반찬은 안 세셨네요.','me. 네, 지금 갑니다.':'co. 지난주에도 그러셨는데요.','staff. 네, 회장님. 어디로 모실까요?':'me. 각자 먹자니까.',
 'me. 응. 이제 수당도 안 나와.':'co. 그럼 저는 승진 안 할래요.','me. 아무거나. 너희 먹고 싶은 거.':'co. 그럼 초밥이요.','me. 화장실 갔다고 해 줘.':'co. 오늘만 세 번째인데요.','boss. 이름표부터 바꾸자.':'me. 이름표 값은 누가 내요?','man. 저희 집 것도요?':'me. 1234잖아요.','me~ 네, 아직 있습니다.':'man~ 그럼 늘 먹던 걸로요.','me. 예약은 내년입니다.':'old. 그때는 다 낫겠네요.','me. 이게 제일 짧은 건데.':'co. 그럼 제목만 올릴까요?','me. 그 말 하고 나간 분이 많아요.':'co. 그럼 보일러라도요.','me. 좋은 기사야?':'staff. 사진은 잘 나왔습니다.','me. 통장 보면 그런 말 못 해.':'pal. 그래도 낮잠은 자잖아.','me. 응. 좋긴 해.':'pal. 그럼 오늘은 네가 사.',
@@ -1467,6 +1561,7 @@ function deck(B=book()){const a=B.a,two=isPair(a),co=two||a.mate==='cyborg'?'mat
 
   if(a.kids){const n=a.kids,ks=Array.from({length:n},(_,i)=>'kid'+(i?i+1:'')).join(' '),other=two?'mate':B.A+B.born[n-1]<50?'mom':'pal',i9=B.born[n-1],many=['','','둘','셋','','다섯'][n];add('kid',i9,90,!B.adopt?n>1?`${NTH9[n-1]}가 태어났습니다.`:'아이가 태어났습니다.':n>1?`아이 ${many}을 입양했습니다.`:'아이를 입양했습니다.',[B.adopt?'home':'ward',`me ${other} ${ks}${n===5?' staff':''}`,'me:hop',...(n===5?['staff~ 나라에서 상 줘야 돼요.','me. 상 말고 기저귀 주세요.']:B.adopt?['me~ 오늘부터 우리 식구야.',`${other}~ 어서 와. 배고프지?`]:{1:['me. 왜 우는 거야?',`${other}. 나도 오늘 처음 봤어.`],2:['kid. 얘는 언제 가?','me. 이제 같이 사는 거야.'],3:[`${other}. 첫째 옷을 셋째까지 입히자.`,'me. 벌써 둘째가 찢었어.']}[n])])}
   if(B.stay)add('home',Math.min(10,Math.max(2,B.W-1)),99,`여전히 ${h}에 삽니다.`,['home','me','','off. 너 아직도 거기 살아?','me. 응. 이제 편해.'],{axo:1,home:a.home});
+  else if(R_FAR[a.home]){const [m,l]=R_FAR[a.home],i=Math.min(B.move+6,B.W-1);add('home',B.move,99,m[0],['home','me'+(co?' mate':''),'',m[1],co?m[2]:m[3]],{axo:1,home:a.home});if(i-B.move>1)add('live',i,89,`${l[0]} ${i-B.move+1}년째 살고 있습니다.`,['home','me','',l[1],l[2]],{axo:1,home:a.home})}
   else add('home',B.move,99,a.home==='parents'?'부모님 집에 들어갔습니다.':B.h.own?`${j(h,'을','를')} 샀습니다.`:`${toward(h)} 이사했습니다.`,['home','me'+(co?' mate':''),'',...(a.home==='parents'?['me~ 엄마, 내 방 그대로 있어?','off. 거기 운동기구 넣어 놨는데.']:!B.h.own?['me. 짐은 이게 다예요.','off. 보증금 확인했습니다.']:debt?co?['me~ 이제 우리 집이야.','mate. 아직은 은행 집이지.']:['me~ 이제 내 집이다.','off. 은행입니다. 매달 1일에 뵙겠습니다.']:['me~ 대출 없이 샀어.',co?'mate~ 이제 커튼만 사면 돼.':a.mate==='solo'&&!a.kids?'off. 혼자 다 쓰실 거예요?':'off. 축하드립니다.'])],{axo:1,home:a.home});
   if(R_STAY[B.h0.v]&&B.move>7)add('stay',6,86,`아직 ${h0}에 삽니다.`,['home','me','',...R_STAY[B.h0.v]],{axo:1,home:B.h0.v});
   if(B.promo>3&&R_UP[a.job]){const [t,...b]=R_UP[a.job](B,B.A+B.promo);add('up',B.promo,SALARY.includes(a.job)?87:45,t,b)}
@@ -1532,18 +1627,20 @@ const UNITS=[
  ['claw',.1,'인형 뽑기','판','한 판 1,000원으로 쳤습니다. 뽑는다는 보장은 없습니다.',3,(a,B)=>a.kids?1.5:1],
  ['metro',.155,'지하철','번','기본요금 1,550원으로 쳤습니다.',4,(a,B)=>a.car==='bus'?2:['jet','yacht','driver'].includes(a.car)?1.6:1],
  ['bow',10,'세뱃돈','번','한 번에 10만 원으로 쳤습니다.',4,(a,B)=>a.kids?1.6:1],
- ['gift',10,'축의금','번','한 번에 10만 원으로 쳤습니다.',3,(a,B)=>a.wed==='paper'?1:['hotel','top'].includes(a.wed)?3:2]];
-const rich9=a=>['jet','yacht','driver'].includes(a.car)||['mansion','pent'].includes(a.home);
+ ['gift',10,'축의금','번','한 번에 10만 원으로 쳤습니다.',3,(a,B)=>a.wed==='paper'?1:['hotel','top'].includes(a.wed)?3:2],
+
+ ['apt',136000,'서울 아파트','채','서울 30평대 평균인 한 채 13억 6,000만 원으로 쳤습니다.',9,(a,B)=>B.shown>=1e7?1:0]],UNIT0=23;
+const rich9=a=>['jet','yacht','driver'].includes(a.car)||['mansion','pent','deep','mind','mars'].includes(a.home);
 const unitOf=k=>UNITS.find(u=>u[0]===k),wonOf=u=>u[0]==='my'?S.pay:u[1];
 
-const many=n=>n>=1e5?num(Math.round(n/1e4))+'만':n>=10?num(Math.round(n)):String(Math.round(n*10)/10);
+const many=n=>n>=1e8?(n<1e9?Math.round(n/1e7)/10:num(Math.round(n/1e8)))+'억':n>=1e5?num(Math.round(n/1e4))+'만':n>=10?num(Math.round(n)):String(Math.round(n*10)/10);
 
 function gauge9(k,shown){const u=unitOf(k),w=u&&wonOf(u);if(!w)return null;const n=shown/w;
-  if(u[3]){const t=many(n);return {k,n,year:false,sub:`${u[2]} ${t}${/만$/.test(t)?' ':''}${u[3]}`,since:u[4]}}
+  if(u[3]){const t=many(n);return {k,n,year:false,sub:`${u[2]} ${t}${/[만억]$/.test(t)?' ':''}${u[3]}`,since:u[4]}}
   const y=n/12,mm=Math.round(n),t=y>=10?`${many(y)}${y>=1e5?' ':''}년`:mm>=12?`${Math.floor(mm/12)}년${mm%12?` ${mm%12}개월`:''}`:n>=2?`${mm}개월`:`${Math.round(n*365/12)}일`;
   const old=y>=10&&sinceOf(Math.round(y));return {k,n,year:!!old,sub:`${u[2]}으로 ${t}`,since:old||u[4]}}
 
-const fits9=(u,shown)=>{const w=wonOf(u);if(!w)return false;const n=shown/w;return u[3]?n>=1&&n<1e8:n*30>=1&&n/12<3e5};
+const fits9=(u,shown)=>{const w=wonOf(u);if(!w)return false;const n=shown/w;return u[3]?n>=1&&n<1e10:n*30>=1&&n/12<1e6};
 
 function pickUnit(B,tap){const h=S.uh||[],L=UNITS.filter(u=>(tap||u[0]!=='my')&&fits9(u,B.shown)&&!h.includes(u[0])).map(u=>[u,(u[0]==='my'?6:u[5])*u[6](B.a,B)]);let r=Math.random()*L.reduce((s,x)=>s+x[1],0);const u=(L.find(x=>(r-=x[1])<0)||L[0])?.[0][0]||'cvs';S.uh=[...h,u].slice(-8);return S.u=u}
 
@@ -1558,13 +1655,13 @@ const FACE9='"Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR",sans-ser
 const DAWN={gold:['#faeed6','#dda83f','#23211f'],teal:['#ecdcb4','#2d5d63','#fff6e6'],coral:['#f6d7a6','#b04a37','#fff6e6'],leaf:['#f1ebc9','#52704a','#fff6e6'],night:['#e6c3a4','#22344f','#fff6e6'],plum:['#f0d9c4','#6d3f55','#fff6e6']},DAWNS=Object.keys(DAWN);
 
 const big9=n=>money(n>=1e5?Math.round(n/1e4)*1e4:n);
-const dawnOf=a=>DAWNS[Math.max(0,qOf('home').o.findIndex(o=>o.v===a.home))%DAWNS.length];
+const FARD={deep:'teal',mind:'plum',mars:'coral'},dawnOf=a=>FARD[a.home]||DAWNS[Math.max(0,qOf('home').o.findIndex(o=>o.v===a.home))%DAWNS.length];
 const KIDN={1:'아이 한 명',2:'아이 두 명',3:'아이 세 명',5:'아이 다섯 명'};
 const rowName=(k,a,m)=>({home:()=>{const o=opt('home',a);return o.t+(!m||!o.c?'':a.mate==='friends'?' (셋이 나눈 값)':m<=o.c-2e4?' (지금 집값 빼고)':'')},wed:()=>'결혼식',kids:()=>KIDN[a.kids]||'아이',car:()=>opt('car',a).t,life:()=>'평생 생활비',etc:()=>'그 밖에',old:()=>opt('old',a).t,pet:()=>opt('pet',a).t,job:()=>'가게 여는 돈',mate:()=>opt('mate',a).t,ex:()=>'포기 못 하는 것'})[k]();
 
 const LOOK9=['home','job','mate','wed','kids','pet','car','edu','old'];
 
-const SINCE=[[-9700,'빙하기가 끝난 뒤'],[-2333,'단군이 나라를 세운 뒤'],[-57,'신라가 생긴 뒤'],[918,'고려가 생긴 뒤'],[1443,'한글이 만들어진 해'],[1392,'조선이 생긴 해'],[1592,'임진왜란 때'],[1776,'정조가 왕이 된 해'],[1861,'대동여지도가 나온 해'],[1899,'첫 기차가 다닌 해'],[1919,'3·1 운동 때'],[1945,'광복된 해'],[1970,'경부고속도로가 뚫린 해'],[1988,'서울 올림픽 때'],[2002,'월드컵 4강 때']].sort((a,b)=>a[0]-b[0]);
+const SINCE=[[-298000,'인류가 처음 나타난 뒤'],[-9700,'빙하기가 끝난 뒤'],[-2333,'단군이 나라를 세운 뒤'],[-57,'신라가 생긴 뒤'],[918,'고려가 생긴 뒤'],[1443,'한글이 만들어진 해'],[1392,'조선이 생긴 해'],[1592,'임진왜란 때'],[1776,'정조가 왕이 된 해'],[1861,'대동여지도가 나온 해'],[1899,'첫 기차가 다닌 해'],[1919,'3·1 운동 때'],[1945,'광복된 해'],[1970,'경부고속도로가 뚫린 해'],[1988,'서울 올림픽 때'],[2002,'월드컵 4강 때']].sort((a,b)=>a[0]-b[0]);
 const sinceOf=y=>{const e=SINCE.find(([k])=>today().getFullYear()-k<=y);return e?`${e[1]}부터 모았어도 아직 모자랍니다.`:''};
 
 
@@ -1578,21 +1675,21 @@ const viewOf9=v=>({...freshA(),...v.a,me:v.me,y:v.y,ages:[11,9,7,5,3].slice(0,v.
 function versus(f,m){const d=f.shown-m.shown,x=Math.abs(d),r=Math.max(f.shown,m.shown)/Math.max(1,Math.min(f.shown,m.shown)),big=d>0?'친구 인생이':'내 인생이';return !x?'친구 인생과 값이 같습니다.':r>=3?`${big} ${num(Math.round(r))}배 비쌉니다.`:`${big} ${money(x)} 더 비쌉니다.`}
 
 
-const hash9=o=>{let h=7;for(const c of JSON.stringify(o))h=(h*31+c.charCodeAt(0))|0;return (h>>>0)%4093},TAG9=hash9(['c2',UNITS.map(u=>u[0]),LINES9.map(l=>l[0]),LOOK9.map(k=>qOf(k).o.map(o=>o.v))]);
-const SIZE9=()=>[8,...LOOK9.map(k=>qOf(k).o.length),1e6,9,...Array(5).fill([LINES9.length+2,1e6,9]).flat(),UNITS.length],MOD9=99991n;
+const hash9=o=>{let h=7;for(const c of JSON.stringify(o))h=(h*31+c.charCodeAt(0))|0;return (h>>>0)%4093},tagOf=(U,far)=>hash9(['c2',U.map(u=>u[0]),LINES9.map(l=>l[0]),LOOK9.map(k=>qOf(k).o.filter(o=>far||!o.far).map(o=>o.v))]),TAG9=tagOf(UNITS,1),TAG0=tagOf(UNITS.slice(0,UNIT0));// TAG0: 비싼 집 셋과 '서울 아파트' 단위를 더하기 전에 퍼진 링크. 둘 다 목록 끝에 더해서 번호가 그대로다
+const SIZE9=old=>[8,...LOOK9.map(k=>qOf(k).o.filter(o=>!old||!o.far).length),1e6,9,...Array(5).fill([LINES9.length+2,1e6,9]).flat(),old?UNIT0:UNITS.length],MOD9=99991n;
 const pack9=(Z,D,tag)=>{let n=1n;Z.forEach((z,i)=>{n=n*BigInt(z)+BigInt(D[i])});n=n*4093n+BigInt(tag);return (n*MOD9+n%MOD9).toString(36)},unpack9=(s,Z,tag)=>{let n=0n;for(const c of s)n=n*36n+BigInt(parseInt(c,36));const q=n%MOD9;n/=MOD9;if(n%MOD9!==q||Number(n%4093n)!==tag)return null;n/=4093n;const D=[];for(const z of [...Z].reverse()){D.unshift(Number(n%BigInt(z)));n/=BigInt(z)}return n===1n?D:null};
 const four=(v,lim=1e4)=>{let e=0;v=Math.round(v);while(v>=lim){v=Math.round(v/10);e++}return [v,Math.min(8,e)]};
 const ROWK=[...LINES9.map(l=>l[0]),'etc'];
 const encodeLife=v=>'c'+pack9(SIZE9(),[v.me%8,...LOOK9.map(k=>Math.max(0,qOf(k).o.findIndex(o=>o.v===v.a[k]))),...four(v.shown,1e6),...[0,1,2,3,4].flatMap(i=>{const r=v.rows[i];return r?[1+ROWK.indexOf(r[0]),...four(r[1],1e6)]:[0,0,0]}),UNITS.findIndex(u=>u[0]===(v.u==='my'?'cvs':v.u))],TAG9);
-function readLife(h){try{const m=/^#?c([0-9a-z]{20,64})$/.exec(h||'');if(!m)return null;const D=unpack9(m[1],SIZE9(),TAG9);if(!D)return null;const a={},n=LOOK9.length;LOOK9.forEach((k,i)=>a[k]=qOf(k).o[D[1+i]].v);const shown=D[n+1]*10**D[n+2],rows=[];for(let i=0;i<5;i++){const [k,v,e]=D.slice(n+3+i*3,n+6+i*3);if(k)rows.push([ROWK[k-1],v*10**e])}
-  if(!shown||!rows.length||Math.abs(rows.reduce((s,r)=>s+r[1],0)-shown)>shown*.01||!isPair(a)&&a.wed!=='paper')return null;const u=UNITS[D.at(-1)];if(u[0]==='my'||!fits9(u,shown))return null;return cardOf({me:D[0],a,shown,rows,u:u[0]})}catch{return null}}
+function readLife(h){try{const m=/^#?c([0-9a-z]{20,64})$/.exec(h||'');if(!m)return null;const D=unpack9(m[1],SIZE9(),TAG9)||unpack9(m[1],SIZE9(1),TAG0);if(!D)return null;const a={},n=LOOK9.length;LOOK9.forEach((k,i)=>a[k]=qOf(k).o[D[1+i]].v);const shown=D[n+1]*10**D[n+2],rows=[];for(let i=0;i<5;i++){const [k,v,e]=D.slice(n+3+i*3,n+6+i*3);if(k)rows.push([ROWK[k-1],v*10**e])}
+  if(!shown||!rows.length||Math.abs(rows.reduce((s,r)=>s+r[1],0)-shown)>shown*.01||!isPair(a)&&a.wed!=='paper')return null;/* 줄의 합은 늘 총액이다. 여섯 자리에서 잘린 차이는 제일 큰 줄의 것이다 */rows.reduce((x,r)=>r[1]>x[1]?r:x)[1]+=shown-rows.reduce((s,r)=>s+r[1],0);const u=UNITS[D.at(-1)];if(u[0]==='my'||!fits9(u,shown))return null;return cardOf({me:D[0],a,shown,rows,u:u[0]})}catch{return null}}
 
 
 const ROW9=60,ROWY=1568;let photo9=null;// 재는 단위만 바꿀 때 사진은 다시 찍지 않는다
 async function drawCard(v){const W=1080,H=1920,[c0,c1,ink]=DAWN[v.dawn],n=v.rows.length;
   await Promise.race([Promise.all([600,700,800].map(w=>document.fonts.load(`${w} 80px "Pretendard Variable"`,v.lead+v.big+v.sub+v.since+v.rows.map(r=>rowName(r[0],v.a,r[1])+money(r[1])).join('')+'내인생 시뮬레이터'))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});await needPics(v);if(has9())await Scene3D.prep(viewOf9(v)).catch(()=>{});// 동물 그림까지 다 와야 찍는다
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),fit=(s,w,z,max)=>{do x.font=`${w} ${z}px ${FACE9}`;while(x.measureText(s).width>max&&(z-=2)>24);return z};
-  const y0=ROWY-n*ROW9,P=photo9?.k===JSON.stringify([v.a,v.me,v.y,n,has9()])?photo9.P:has9()?Scene3D.photo(viewOf9(v),{set:'home',cast:[],acts:[],bubs:[]},{w:W,h:H,on:['me','mate','kids','pet'],air:[c0,c1],top:.445,low:1-(y0-24)/H,toys:0,cam:{m:1,yaw:.3,pi:.1,gap:.1,min:1.75*H/(y0-24-.445*H),k:.86,F:5.5}}):flatPhoto(v,W,H,c0,c1,(y0-30)/H);photo9={k:JSON.stringify([v.a,v.me,v.y,n,has9()]),P};x.drawImage(P.c,0,0);
+  const y0=ROWY-n*ROW9,P=photo9?.k===JSON.stringify([v.a,v.me,v.y,n,has9()])?photo9.P:has9()?Scene3D.photo(viewOf9(v),{set:'home',cast:[],acts:[],bubs:[]},{w:W,h:H,on:['me','mate','kids','pet'],air:[c0,c1],top:.445,low:1-(y0-24)/H,toys:0,cam:{m:1,yaw:.3,pi:v.a.home==='river'?.24:.1,gap:.1,min:1.75*(v.a.home==='mind'?1.5:1)*H/(y0-24-.445*H),k:.86,F:5.5}}):flatPhoto(v,W,H,c0,c1,(y0-30)/H);photo9={k:JSON.stringify([v.a,v.me,v.y,n,has9()]),P};x.drawImage(P.c,0,0);
   const rgba=(h,a)=>`rgba(${[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))},${a})`,g=x.createLinearGradient(0,0,0,H*.485);g.addColorStop(0,c1);g.addColorStop(.88,rgba(c1,.93));g.addColorStop(1,rgba(c1,0));x.fillStyle=g;x.fillRect(0,0,W,H*.485);
   const g2=x.createLinearGradient(0,y0-80,0,y0-12);g2.addColorStop(0,rgba(c0,0));g2.addColorStop(1,c0);x.fillStyle=g2;x.fillRect(0,y0-80,W,H-y0+80);
   x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=ink;const text=[],put=(t,X,Y,w,z,max)=>{z=fit(t,w,z,max);x.fillText(t,X,Y);text.push([X,Y-z*.82,X+x.measureText(t).width,Y+z*.16]);return z};
@@ -1620,9 +1717,11 @@ const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,nap=ms=>new
 
 const menu=()=>S.step<0,fin=()=>S.step>=steps().length&&S.view!=='recap',inRecap=()=>S.view==='recap'&&!!RP,asking=()=>S.step>=0&&S.step<steps().length;
 const LIFEAIR=['#f0f3e8','#9cc6cf'],SKYS={home:['#f3efe2','#c3cfc0'],job:['#fbf1d6','#ecd089'],mate:['#fbe9df','#eab9a3'],wed:['#fbe6e0','#e8aa9c'],kids:['#f6f0d2','#dccf8d'],pet:['#eef2dd','#bfcf9e'],car:['#e6f0f1','#a9c9d2'],old:['#f3e9e2','#cfb6a6']};
+
+const FARSKY={deep:['#4f9aae','#cfe6e6','#8fbcc6','#dbe9e8'],mind:['#f3cfe0','#cdc9ee','#ecd6e4','#d9d8ee'],mars:['#d98d62','#f2d9bd','#e2b08e','#f0dfcd']};
 const nite=v=>document.body.classList.toggle('nite',!!v);
 
-function stand(o,a,axo){if(!has3d)return flat9(o,a);const c=axo?SKYS.home:SETS[o.set]?.c||(o.set==='home'?['#f3efe6','#b5cdd0']:LIFEAIR);Scene3D.tint(1);Scene3D.air(...c);Scene3D.fade(a,()=>axo?Scene3D.look(a.huddle?{m:1,yaw:-.2,pi:.2,on:['me','mate','kids','pet'],gap:.55,min:4.6,k:1}:{m:1,yaw:-.42,pi:.24,on:['home','me','mate','kids'],gap:.25,min:5,k:.92},true):Show.shot(o,'mid',true),true)}
+function stand(o,a,axo){if(!has3d)return flat9(o,a);const c=axo?SKYS.home:SETS[o.set]?.c||(o.set==='home'?['#f3efe6','#b5cdd0']:LIFEAIR);Scene3D.tint(1);Scene3D.air(...(axo||o.set==='home')&&FARSKY[a.home]?.slice(0,2)||c);Scene3D.fade(a,()=>axo?Scene3D.look(a.huddle&&a.home!=='mind'?{m:1,yaw:-.2,pi:a.home==='river'?.31:.2,on:['me','mate','kids','pet'],gap:.55,min:a.home==='river'||FARSKY[a.home]?6.8:4.6,k:1}:{m:1,yaw:-.42,pi:a.home==='river'?.33:.24,...(a.home==='mind'?{on:['me','mate','kids','o9'],gap:.9}:{on:['home','me','mate','kids'],gap:a.home==='river'?1.3:.25}),min:5,k:.92},true):Show.shot(o,'mid',true),true)}
 
 function leaf(d){const c=has3d&&document.querySelector('#stage canvas'),box=$('stagebox');if(!c||calm()||REELON||!d)return()=>{};document.querySelectorAll('.leaf').forEach(e=>e.remove());const o=document.createElement('canvas');o.className='leaf';o.width=c.width;o.height=c.height;o.getContext('2d').drawImage(c,0,0);box.append(o);
   return()=>{const E={duration:520,easing:'cubic-bezier(.45,.05,.2,1)',fill:'both'};o.animate([{transform:'none'},{transform:`translateX(${-108*d}%) rotate(${-2.5*d}deg)`}],E).onfinish=()=>o.remove();setTimeout(()=>o.remove(),700);$('stage').animate([{transform:`translateX(${34*d}%)`},{transform:'none'}],{...E,fill:'none'});$('rt')?.parentNode.animate([{transform:`translateX(${70*d}px)`,opacity:0},{transform:'none',opacity:1}],{...E,fill:'none'})}}
@@ -1644,8 +1743,8 @@ function pads(){const H=$('stagebox').clientHeight,low=document.querySelector('#
 
 function frame(k,play){const v=cur()[k],P=PICKS[k]?.[v];pulled=1;if(!pads()||!has3d)return;const see=(c,cut)=>Scene3D.look({m:1,box:c[0],yaw:c[1],pi:c[2],gap:.12,creep:1.12,slow:!cut,w:c[4]},cut);
   if(P?.cam){if(play)P.cam.forEach((c,i)=>i?Show.later(()=>see(c),c[3]):see(c,true));else see(P.cam.at(-1),true)}
-  else if(P?.w)see([boxCar(Scene3D.box('home')?Scene3D.half(cur().home):2.8,P.w),.3,.13],true);
-  else{const z=PULL[k].filter(n=>Scene3D.has(n)),x=Object.keys(P?.now||{});Scene3D.look({m:1,yaw:k==='job'?.32:-.38,pi:.22,on:z.length||x.length?[...new Set([...z,...x,'me'])]:['me'],gap:.3,min:2.7,creep:1.12},true)}
+  else if(P?.w)see([boxCar(Scene3D.box('home')?Scene3D.half(cur().home):2.8,P.w),.3,cur().home==='river'?.3:.13],true);
+  else{const z=PULL[k].filter(n=>Scene3D.has(n)),x=Object.keys(P?.now||{});Scene3D.look({m:1,yaw:k==='job'?.32:-.38,pi:cur().home==='river'?.36:.22/* 높은 층은 더 내려다본다 */,on:z.length||x.length?[...new Set([...z,...x,'me'])]:['me'],gap:.3,min:2.7,creep:1.12},true)}
   if(!play){/* 앞벽은 이미 열려 있다 */for(const [n,a] of P?.go||[])if(/^(open|sash|fold|out)/.test(a))Scene3D.play(n,a,-1e5);return}const met={};for(const [n,a,w] of P?.go||[['me','hop',250],...PULL[k].filter(n=>n!=='me').map(n=>[n,'pop',120])]){if(met[n])Show.later(()=>Scene3D.play(n,a),w);else Scene3D.play(n,a,w);met[n]=1}
   if(P?.fx)Show.later(()=>Show.fx(P.fx[0]),P.fx[1]);if(P?.say)Scene3D.alias(P.say)}
 const whole=()=>Scene3D.look({m:1,yaw:-.5,pi:.42,on:ALL,gap:.2,min:5,k:.88},false);
@@ -1654,7 +1753,7 @@ function aimAt(){if(HUNG)return fitCard();if(menu()||inRecap()){pads();return}if
   if(!pulled)picked()?frame(curK()):whole()}
 
 function scene(){if(!has3d&&!no3)return;const V=fin()?mine():menu()?FR:null;if(V)return hang(V);unhang();if(menu())return trailer();if(inRecap()||!asking())return;nite(0);const k=curK(),at=(!S.cast||S.cast===3)&&picked()?k:'',on=S.cast===3?{home:picked()}:S.cast?{}:{...S.done,now:0,wed:S.done.wed&&k==='wed'},a={y:S.age,at,...cur(),axo:true,me:S.me,on};
-  if(!has3d)return flat9({cast:['me',...(on.mate?folk9({a:S.a}).slice(1):[])]},{...a,ages:on.kids?[9,7,5,3,1].slice(0,S.a.kids):[]});Scene3D.air(...(S.cast&&S.cast<3?LIFEAIR:SKYS[k]||LIFEAIR),'#f1efe8','#d5d9d3');Scene3D.tint(0);Scene3D.update(a,'');Scene3D.dye(at,S.cast===3?{home:1}:S.done,PICKS[at]?.[cur()[at]]?.white);aimAt();Show.place()}
+  if(!has3d)return flat9({cast:['me',...(on.mate?folk9({a:S.a}).slice(1):[])]},{...a,ages:on.kids?[9,7,5,3,1].slice(0,S.a.kids):[]});Scene3D.air(...(S.cast&&S.cast<3?LIFEAIR:SKYS[k]||LIFEAIR),...((k==='home'?picked():S.done.home)&&FARSKY[a.home]?.slice(2)||['#f1efe8','#d5d9d3']));Scene3D.tint(0);Scene3D.update(a,'');Scene3D.dye(at,S.cast===3?{home:1}:S.done,PICKS[at]?.[cur()[at]]?.white);aimAt();Show.place()}
 
 let HUNG=null,made9=null,mine9=null;
 const mine=()=>{const B=book(),key=()=>B.key+S.me+S.u;if(!S.u||mine9?.key!==key())mine9=(v=>Object.assign(v,{key:key()}))(myCard(B));return mine9};
@@ -1677,7 +1776,7 @@ const intro=()=>(FR?`<h1 class="hid">친구의 견적: ${FR.lead} ${FR.big}, ${F
 const faces9=()=>[0,1,2,3].map(i=>i*2+S.me%2);
 const casting=()=>S.cast===1?head2('누구로 살아 볼까요?')+low(`<div class="sex" role="group" aria-label="성별">${['남자','여자'].map((t,i)=>`<button data-sex="${i}" id="sex${i}" aria-pressed="${S.me%2===i}">${t}</button>`).join('')}</div><div class="who" role="group" aria-label="얼굴">${faces9().map((m,i)=>`<button data-me="${m}" id="me${i}" aria-label="${TYPE9[m]}" aria-pressed="${S.me===m}"><span class="f${m}" style="background-image:url(cut/${face9(m,S.age)}.webp)"></span><b>${TYPE9[m]}</b></button>`).join('')}</div><div class="acts"><button class="go" id="next">다음</button></div>`,'now cast')
   :S.cast===2?head2('지금 내 나이와 월급')+low(`<div class="three-s me9">${slider('age','나이',20,60,1)}${sliders()}</div><div class="acts"><button class="go" id="next">다음</button></div>`,'now cast'):pickHtml('지금은 어디에 살고 있나요?',nowList(),S.done.now?S.now:null);
-const SHORT={'반지하 월세':'반지하','원룸 월세':'원룸','이미 내 집 아파트':'내 집 아파트','제주 바다 앞 집':'제주 바다','신도시 새 아파트':'신도시 새집','서울 30평대 아파트':'서울 30평대','한강 보이는 아파트':'한강 아파트','강남 재건축 아파트':'강남 재건축'},shortOf=o=>SHORT[o.t]||o.t;
+const SHORT={'반지하 월세':'반지하','원룸 월세':'원룸','이미 내 집 아파트':'내 집 아파트','제주 바다 앞 집':'제주 바다','신도시 새 아파트':'신도시 새집','서울 30평대 아파트':'서울 30평대','한강 보이는 아파트':'한강 아파트','강남 재건축 아파트':'강남 재건축','뇌 연결 가상 세계':'가상 세계'},shortOf=o=>SHORT[o.t]||o.t;
 const pickHtml=(t,U,v)=>{const on=U.find(o=>o.v===v);return head2(t,on?on.t:'')+low(`<div class="opts c${U.length!==4&&U.every(o=>shortOf(o).length<8)?3:2}" id="pick">${U.map((o,i)=>`<button data-i="${i}" id="p${i}" aria-pressed="${on===o}">${shortOf(o)}</button>`).join('')}</div><div class="acts"><button class="go" id="next" ${on?'':'disabled'}>다음</button></div>`,'ask')};
 const choices=q=>q.o.filter(o=>!o.off||S.done[q.k]&&S.a[q.k]===o.v),asks=()=>steps().filter(q=>ASK.includes(q.k));
 const QHOME='내가 살고 싶은 집';
@@ -1688,7 +1787,7 @@ function greet(){Show.clear();if(has3d)Scene3D.play('me','hop');Show.later(()=>S
 function meet(m){S.me=m;Sound.play('stack');render('me'+faces9().indexOf(m));greet()}
 
 function take(i){const now=S.cast===3,q=now?null:steps()[S.step],o=(now?nowList():choices(q))[i],k=now?'home':q.k;if(now){S.now=o.v;S.done.now=1}else{S.a[k]=o.v;S.done[k]=1;if(k==='mate'&&!isPair(S.a)){S.a.wed='paper';delete S.done.wed}if(k==='kids'&&!S.a.kids)S.a.edu='avg'}
-  Show.clear();document.querySelectorAll('#pick button').forEach((x,n)=>x.setAttribute('aria-pressed',n===i));$('pn').textContent=o.t;$('say').textContent=now?nowSay(o):sayOf(k,o);$('next').disabled=false;pulled=1;scene();Sound.play('stack');store();frame(k,true);say2(mixOf(k,o.v,talkOf(k,o.v,now)))}
+  Show.clear();document.querySelectorAll('#pick button').forEach((x,n)=>x.setAttribute('aria-pressed',n===i));$('pn').textContent=o.t;$('say').textContent=now?nowSay(o):sayOf(k,o);$('next').disabled=false;pulled=1;scene();Sound.play('stack');store();say2(mixOf(k,o.v,talkOf(k,o.v,now)));frame(k,true)/* say2가 앞의 예약을 지우므로 카메라는 그 뒤에. 앞에 두면 집 안으로 안 들어간다 */}
 function next(){Show.clear();pulled=0;if(S.cast){S.cast=(S.cast+1)%4;render();return top()}const L=steps();S.done[L[S.step].k]=1;const u=L.findIndex((q,i)=>i>S.step&&ASK.includes(q.k));if(u>=0){S.step=u;render();return top()}recap()}
 function back(){Show.clear();pulled=0;if(S.cast>1){S.cast--;render();return top()}if(S.cast)return toMenu();const L=steps(),p=L.map((q,i)=>i).filter(i=>i<S.step&&ASK.includes(L[i].k)).at(-1);if(p===undefined)S.cast=3;else S.step=p;render();top()}
 const keepMe=()=>({age:S.age,pay:S.pay,save:S.save,c:S.c,fr:S.fr,me:S.me,now:S.now,uh:S.uh});
@@ -1754,10 +1853,10 @@ const NOTE9={home:B=>B.a.mate==='friends'?'셋이 나눈 내 몫입니다.':B.h.
 const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const bill=()=>{const B=book(),li=(t,v,d='',k='')=>`<div class="li ${k}"><span>${t}</span><b>${v}</b>${d?`<small>${d}</small>`:''}</div>`,L=lines9(B);return `<div class="receipt"><h3>견적서</h3><p class="road">${B.stay?`지금도 앞으로도 ${homeN(B.h)}`:`${homeN(B.h0)}에서 ${toward(homeN(B.h))}`}</p>${L.map(([k,,v])=>li(k==='home'?opt('home',B.a).t:k==='kids'?KIDN[B.a.kids]:k==='car'?opt('car',B.a).t:k==='wed'?'결혼식: '+opt('wed',B.a).t:k==='life'?'생활비':k==='old'?'은퇴한 뒤의 생활비':rowName(k,B.a),money(v),NOTE9[k](B))).join('')}${B.stay&&!B.sum.home?li('집값','0원','지금 집에 계속 삽니다.'):!B.sum.home&&B.worth?li('집값','0원',`지금 집에서 나오는 ${money(B.worth)}으로 충분합니다.`):''}${li('합계',money(B.shown),'','sum')}${li('편의점에서 1년 일하면',money(ALBA*12),'2027년 최저임금으로 주 40시간 일하고 받는 월 200만 원의 열두 달입니다.')}${li('그래서',num(Math.round(B.years))+'년',sinceOf(Math.round(B.years)),'sum')}${B.help>1?li(`이 가운데 배우자가 내는 돈`,money(nice(B.help)),'합계에서 빼지 않았습니다.'):''}${li(`${LIFE}세의 통장`,bal9(B.bal[B.N]),`${opt('job',B.a).t}${B.a.job==='none'?'로 살았을 때입니다.':' 월급으로 살았을 때입니다.'}`)}</div>`};
 const HOW=()=>`<details id="src"><summary>이렇게 셈했습니다</summary><ul><li>지금부터 ${LIFE}세까지 드는 돈을 모두 더했습니다. 전부 오늘 물가입니다.</li><li>이자와 세금은 넣지 않았습니다. 대출을 받으면 실제로는 더 듭니다.</li><li>첫해는 지금 월급, 이듬해부터 고른 일의 월급을 받습니다. 직장인과 공무원은 한 번 승진하고 월급이 30% 오릅니다. 월급은 어림값입니다.</li><li>집은 10년 뒤에 삽니다. 마흔이 넘어 시작하면 그보다 일찍 삽니다. 그때까지 지금 집에 살고 월세도 냅니다.</li><li>아이는 두 해 간격으로 태어납니다. 마흔일곱을 넘기게 되면 간격을 줄이고, 그래도 넘으면 3년 뒤에 입양합니다.</li><li>은퇴 나이까지 3년이 안 남았으면 5년은 더 일한다고 쳤습니다.</li><li>지금 집의 보증금이나 집값은 이사할 때 돌려받는 돈이라 꿈의 집값에서 뺐습니다. 반지하 500만 원, 원룸 1,000만 원, 전세와 내 집은 4억 원으로 치고, 남은 대출은 없다고 봤습니다.</li><li>모아 둔 돈, 배우자가 내는 돈, 국민연금은 통장에 들어오는 돈으로 쳤습니다. 합계에서는 빼지 않았습니다.</li><li>편의점 월급은 ${A('https://www.hrsideteam.com/minimum-wage-decision','2027년 최저임금 시급 10,700원')}(월 209시간, 세전 223만 6,300원)에서 세금과 보험료를 떼고 200만 원으로 쳤습니다. 한 푼도 안 쓰고 모을 때의 햇수입니다.</li></ul></details>
-<details id="nums"><summary>값을 가져온 곳</summary><ul><li><b>집:</b> 서울 30평대는 전용 84㎡ ${A('https://www.news1.kr/amp/realestate/general/6243571','2026년 2분기 평균')}, 한강과 강남은 이촌동과 대치동 84㎡의 ${A('https://www.clien.net/service/board/park/19226526','1년 실거래 평균')}입니다. 나머지는 국토교통부 실거래 신고를 모은 표에서 봤습니다(2026년 11~12월): ${A('https://www.xn--vj4b13a.com/apt/gyeonggi/hwaseong-dongtan-gu/','신도시 84㎡')}, ${A('https://www.xn--vj4b13a.com/house/seoul/seodaemun-gu/','서울 단독주택')}, ${A('https://www.xn--vj4b13a.com/house/gyeonggi/seongnam-bundang-gu/','판교 단독주택')}, ${A('https://seoulhomes.kr/ko/properties/guide/buying-a-hanok-in-seoul/','북촌')}. 전원주택, 제주, 상가주택, 펜트하우스, 대저택은 거래 몇 건을 보고 잡은 어림값입니다. 지금 집의 전세금과 집값 4억 원은 경기도 전세 평균과 부산 아파트 평균(2026년 11월) 근처입니다.</li><li><b>생활비:</b> 1인 가구 월 175만 7천 원(${A('https://eiec.kdi.re.kr/policy/materialView.do?num=291363','2025년 통계')}), 2인 가구 월 276만 8천 원(${A('https://www.yugacrew.com/crewletter/family-living-cost-2025','2025년 4분기')}).</li><li><b>결혼과 아이:</b> 집을 뺀 결혼 비용 평균 5,912만 원(듀오 2026년 보고서, ${A('https://www.wikitree.co.kr/articles/1155124','보도')}). 18세까지 약 3억 6,500만 원(${A('https://www.fnnews.com/news/202306111830505471','2023년 보도')}). 대학은 ${A('https://www.heraldk.com/article/2026042819000056070','평균 등록금 727만 원')}에 용돈 월 50만 원을 더했습니다.</li><li><b>동물:</b> 강아지 월 13만 5천 원, 고양이 월 9만 2천 원(${A('https://www.khan.co.kr/article/202602121457001/','농식품부 2025년')}), 15년입니다.</li><li><b>노후:</b> 적정 생활비 혼자 198만 원, 부부 298만 원(국민노후보장패널 2024년). 국민연금은 어림한 값입니다.</li><li><b>장래 희망:</b> 초등학생 1위 운동선수, 2위 의사, 3위 크리에이터(${A('https://www.youcandonews.com/news/articleView.html?idxno=11934','교육부 2025년 조사')}).</li><li><b>재는 단위:</b> 군인 월급과 9급 첫 월급은 ${A('https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/','2026년 봉급표')}의 봉급, 중소기업과 대기업은 ${A('https://www.hankyung.com/article/2026022390641','2024년 평균 소득')}, 의사는 ${A('https://biz.sbs.co.kr/amp/article/20000337201','2023년 평균 보수')}, 유튜버는 ${A('https://www.khan.co.kr/article/202602162019001/','상위 1% 평균 수입')}, 회장님은 ${A('https://www.ceoscoredaily.com/page/view/2026041512585510172','10대 그룹 총수 2025년 평균 보수')}입니다. 모두 세금을 떼기 전입니다. 용돈은 ${A('https://www.insight.co.kr/news/526342','2025년 학부모 조사')}, 폐지는 ${A('https://www.etoday.co.kr/news/view/2316158','2023년 복지부 조사')}, 로또는 ${A('https://www.imaeil.com/page/view/2026122522510488758','2025년 1등 평균')}입니다. 김밥, 짜장면, 칼국수는 ${A('https://www.wikitree.co.kr/articles/1185126','2026년 11월 서울 평균')}, 치킨은 ${A('https://ceoscoredaily.com/page/view/2026100815562392484','2026년 10월 보도')}, 컵라면은 ${A('https://www.newsis.com/view/NISX20260724_0003721857','2026년 8월 값')}, 붕어빵은 ${A('https://www.hankyung.com/article/2025112822467','2025년 11월 보도')}, 인형 뽑기는 ${A('https://weekly.khan.co.kr/article/202603160600021','2026년 3월 보도')}, 지하철은 ${A('https://www.hankyung.com/article/202506196359Y','2025년 6월 요금')}, 세뱃돈은 ${A('https://v.daum.net/v/zzGkR9tWR3','2025년 중고등학생이 가장 많이 받은 돈')}, 축의금은 ${A('https://v.daum.net/v/20260516003319431','2026년 5월 조사')}입니다.</li></ul></details>`;
+<details id="nums"><summary>값을 가져온 곳</summary><ul><li><b>집:</b> 서울 30평대는 전용 84㎡ ${A('https://www.news1.kr/amp/realestate/general/6243571','2026년 2분기 평균')}, 한강과 강남은 이촌동과 대치동 84㎡의 ${A('https://www.clien.net/service/board/park/19226526','1년 실거래 평균')}입니다. 나머지는 국토교통부 실거래 신고를 모은 표에서 봤습니다(2026년 11~12월): ${A('https://www.xn--vj4b13a.com/apt/gyeonggi/hwaseong-dongtan-gu/','신도시 84㎡')}, ${A('https://www.xn--vj4b13a.com/house/seoul/seodaemun-gu/','서울 단독주택')}, ${A('https://www.xn--vj4b13a.com/house/gyeonggi/seongnam-bundang-gu/','판교 단독주택')}, ${A('https://seoulhomes.kr/ko/properties/guide/buying-a-hanok-in-seoul/','북촌')}. 전원주택, 제주, 상가주택, 펜트하우스, 대저택은 거래 몇 건을 보고 잡은 어림값입니다. 바다 밑 집은 ${A('https://www.smithsonianmag.com/innovation/jacques-cousteaus-grandson-wants-to-build-international-space-station-of-the-sea-180975635/','해저 연구 기지를 짓는 값')}, 가상 세계는 ${A('https://www.fz-juelich.de/en/research/research-fields/information/hbp','사람 뇌를 컴퓨터로 흉내 내려던 사업의 예산')}, 화성 집은 ${A('https://www.npr.org/sections/thetwo-way/2016/09/27/495622695/this-afternoon-elon-musk-unveils-his-plan-for-colonizing-mars','한 사람을 화성에 보내는 값으로 거론된 돈')}으로 친 어림값입니다. 지금 집의 전세금과 집값 4억 원은 경기도 전세 평균과 부산 아파트 평균(2026년 11월) 근처입니다.</li><li><b>생활비:</b> 1인 가구 월 175만 7천 원(${A('https://eiec.kdi.re.kr/policy/materialView.do?num=291363','2025년 통계')}), 2인 가구 월 276만 8천 원(${A('https://www.yugacrew.com/crewletter/family-living-cost-2025','2025년 4분기')}).</li><li><b>결혼과 아이:</b> 집을 뺀 결혼 비용 평균 5,912만 원(듀오 2026년 보고서, ${A('https://www.wikitree.co.kr/articles/1155124','보도')}). 18세까지 약 3억 6,500만 원(${A('https://www.fnnews.com/news/202306111830505471','2023년 보도')}). 대학은 ${A('https://www.heraldk.com/article/2026042819000056070','평균 등록금 727만 원')}에 용돈 월 50만 원을 더했습니다.</li><li><b>동물:</b> 강아지 월 13만 5천 원, 고양이 월 9만 2천 원(${A('https://www.khan.co.kr/article/202602121457001/','농식품부 2025년')}), 15년입니다.</li><li><b>노후:</b> 적정 생활비 혼자 198만 원, 부부 298만 원(국민노후보장패널 2024년). 국민연금은 어림한 값입니다.</li><li><b>장래 희망:</b> 초등학생 1위 운동선수, 2위 의사, 3위 크리에이터(${A('https://www.youcandonews.com/news/articleView.html?idxno=11934','교육부 2025년 조사')}).</li><li><b>재는 단위:</b> 군인 월급과 9급 첫 월급은 ${A('https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/','2026년 봉급표')}의 봉급, 중소기업과 대기업은 ${A('https://www.hankyung.com/article/2026022390641','2024년 평균 소득')}, 의사는 ${A('https://biz.sbs.co.kr/amp/article/20000337201','2023년 평균 보수')}, 유튜버는 ${A('https://www.khan.co.kr/article/202602162019001/','상위 1% 평균 수입')}, 회장님은 ${A('https://www.ceoscoredaily.com/page/view/2026041512585510172','10대 그룹 총수 2025년 평균 보수')}입니다. 모두 세금을 떼기 전입니다. 용돈은 ${A('https://www.insight.co.kr/news/526342','2025년 학부모 조사')}, 폐지는 ${A('https://www.etoday.co.kr/news/view/2316158','2023년 복지부 조사')}, 로또는 ${A('https://www.imaeil.com/page/view/2026122522510488758','2025년 1등 평균')}입니다. 김밥, 짜장면, 칼국수는 ${A('https://www.wikitree.co.kr/articles/1185126','2026년 11월 서울 평균')}, 치킨은 ${A('https://ceoscoredaily.com/page/view/2026100815562392484','2026년 10월 보도')}, 컵라면은 ${A('https://www.newsis.com/view/NISX20260724_0003721857','2026년 8월 값')}, 붕어빵은 ${A('https://www.hankyung.com/article/2025112822467','2025년 11월 보도')}, 인형 뽑기는 ${A('https://weekly.khan.co.kr/article/202603160600021','2026년 3월 보도')}, 지하철은 ${A('https://www.hankyung.com/article/202506196359Y','2025년 6월 요금')}, 세뱃돈은 ${A('https://v.daum.net/v/zzGkR9tWR3','2025년 중고등학생이 가장 많이 받은 돈')}, 축의금은 ${A('https://v.daum.net/v/20260516003319431','2026년 5월 조사')}입니다.</li></ul></details>`;
 const editor=()=>`<details id="ed"><summary>고른 것 고치기</summary><div class="three-s">${slider('age','지금 나이',20,60,1)}${sliders()}</div><div class="edit"><label for="s-now">지금 집<select id="s-now" data-now="1">${nowList().map(o=>`<option value="${o.v}" ${o.v===S.now?'selected':''}>${o.t}</option>`).join('')}</select></label>${steps().filter(q=>!q.multi&&q.k!=='live').map(q=>`<label for="s-${q.k}">${q.n}<select id="s-${q.k}" data-k="${q.k}">${usable(q).map(o=>`<option value="${q.o.indexOf(o)}" ${o.v===S.a[q.k]?'selected':''}>${o.t}</option>`).join('')}</select></label>`).join('')}</div></details>`;
 const credits=()=>`<details id="cr"><summary>사진 출처</summary><div class="roll"><p>사람은 AI(제미나이)로 만든 가상의 인물입니다. 동물, 나무, 로봇은 저작권이 풀린 옛 사진에서 오려 색을 입혔습니다. 글꼴은 Pretendard, 3D는 three.js입니다.</p><ul>${CREDIT.map(([w,t,u,l])=>`<li><b>${w}</b><a href="${u}" target="_blank" rel="noopener">${t}</a><small>${l}</small></li>`).join('')}</ul></div></details>`;
-const board=()=>`<section class="w12"><div>${bill()}<div class="row re"><button id="replay">리캡 다시 보기</button><button id="any">아무 인생</button></div></div></section><section class="w12"><div>${editor()}${HOW()}${credits()}</div></section>${PAY?`<section class="w12"><div>${teaser()}</div></section>`:''}${AD?'<section class="w12 ad9" aria-label="광고"><div id="ad"></div></section>':''}<section class="w12 fine9"><p>나오는 사람은 모두 AI로 만든 가상의 인물입니다. 금액과 햇수는 재미로 만든 어림값입니다.</p></section>`;
+const board=()=>`<section class="w12"><div>${bill()}<div class="row re"><button id="replay">리캡 다시 보기</button><button id="any">아무 인생</button></div></div></section><section class="w12"><div>${editor()}${HOW()}${credits()}</div></section>${PAY?`<section class="w12"><div>${teaser()}</div></section>`:''}${AD?'<section class="w12 ad9" aria-label="광고"><div id="ad"></div></section>':''}<section class="w12 fine9"><p class="by9"><span>만든 사람</span> <a href="https://olo-g.com/" target="_blank" rel="noopener">오로지게임즈</a> <a href="mailto:happy@olo-g.com">happy@olo-g.com</a></p><p>나오는 사람은 모두 AI로 만든 가상의 인물입니다. 금액과 햇수는 재미로 만든 어림값입니다.</p></section>`;
 
 function head(){const L=asks(),q=steps()[S.step],i=q?L.indexOf(q):-1,n=S.cast?S.cast-1:i+3,N=L.length+3;$('skip2')?.remove();$('hd').hidden=inRecap();$('home').textContent=asking()?'이전':'메뉴';$('prog').innerHTML=asking()?`<i class="seg">${Array.from({length:N},(_,k)=>`<b class="${k<=n?'on':''}"></b>`).join('')}</i>`:'';$('prog').setAttribute('aria-label',asking()?`${N}개 중 ${n+1}번째`:'');
   document.body.className=(fin()?'done':menu()?'play intro'+(FR?' fr':''):'play sim '+(inRecap()?'s-recap':'s-ask'))+(REELON?' reel':'')+(document.body.classList.contains('nite')?' nite':'')}
